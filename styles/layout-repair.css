@@ -1,167 +1,153 @@
-/* Layout repair: preserve the original page flow and let each tile size to its content. */
-html body #fog-canvas,
-html body .ambient {
-  z-index:0 !important;
-  pointer-events:none !important;
-}
+/* ==========================================================================
+   Layout Repair: Strict card sizing, aligned grids, zero glass drift/overlap
+   ========================================================================== */
+
 html body #site-glass-scene {
-  position:relative !important;
-  z-index:1 !important;
-  display:block !important;
-  width:100% !important;
-  min-height:100vh;
-  height:auto !important;
-  overflow:visible !important;
-  background:transparent !important;
-}
-html body .site-footer {
-  position:relative;
-  z-index:1;
+  position: relative !important;
+  z-index: 2 !important;
+  display: block !important;
+  width: 100% !important;
+  min-height: 100vh;
+  height: auto !important;
+  overflow: visible !important;
+  background: transparent !important;
 }
 
-/* The Liquid Glass renderer owns the optical surface, not the card layout. */
-#site-glass-scene [glass] {
-  background:transparent !important;
-  background-image:none !important;
-  border-color:transparent !important;
-  box-shadow:none !important;
-  -webkit-backdrop-filter:none !important;
-  backdrop-filter:none !important;
-  outline:none !important;
-  --glass-depth:1.04;
-  --glass-dome:1.06;
-  --glass-ior:1.46;
-  --glass-frost:.015;
-  --glass-chroma:.008;
-  --glass-pull:1px;
-  --glass-shadow:.14;
-  --glass-press:1.01;
-}
-#site-glass-scene [glass]::before,
-#site-glass-scene [glass]::after {
-  content:none !important;
-  display:none !important;
-}
-
-/* Never force cards to fill an artificial 1fr row.
-   This was stretching About/Projects tiles and causing visual overlap. */
+/* Ensure cards never stretch artificially or overlap headings/siblings */
 html body main .about-grid,
 html body main .project-grid,
 html body main .about-detail-strip {
-  align-items:stretch !important;
-  grid-auto-rows:auto !important;
-  height:auto !important;
-  min-height:0 !important;
+  display: grid !important;
+  align-items: stretch !important;
+  grid-auto-rows: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  gap: 16px !important;
 }
+
 html body main .about-grid > *,
 html body main .project-grid > *,
 html body main .about-detail-strip > * {
-  box-sizing:border-box !important;
-  height:auto !important;
-  min-height:0 !important;
-  min-width:0 !important;
-  align-self:stretch !important;
+  box-sizing: border-box !important;
+  position: relative !important;
+  height: auto !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  align-self: stretch !important;
+  margin: 0 !important;
+  transform: none;
 }
 
-/* Resume markup has two structural wrappers around four panels.
-   Flatten only those wrappers so the four actual cards form a real 2 × 2 grid. */
+html body main .about-detail-strip > div {
+  padding: 24px !important;
+}
+
+html body main .project-card {
+  min-height: 210px !important;
+  padding: 24px !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* Resume 2x2 grid on desktop, 1-column stack on mobile — zero overlap */
 html body main .resume-slider {
-  display:block !important;
-  position:relative !important;
-  width:100% !important;
-  min-width:0 !important;
-  height:auto !important;
-  overflow:visible !important;
+  display: block !important;
+  position: relative !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  overflow: visible !important;
 }
+
 html body main .resume-track {
-  display:grid !important;
-  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
-  grid-auto-rows:auto !important;
-  align-items:stretch !important;
-  gap:16px !important;
-  width:100% !important;
-  min-width:0 !important;
-  height:auto !important;
-  overflow:visible !important;
-  padding:3px 0 18px !important;
-  scroll-snap-type:none !important;
-  touch-action:auto !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-auto-rows: auto !important;
+  align-items: stretch !important;
+  gap: 16px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  overflow: visible !important;
+  padding: 4px 0 18px !important;
+  scroll-snap-type: none !important;
+  touch-action: auto !important;
 }
+
 html body main .resume-track > .resume-columns,
 html body main .resume-track > .resume-skill-cards {
-  display:contents !important;
-}
-html body main .resume-track .resume-panel {
-  display:block !important;
-  position:relative !important;
-  box-sizing:border-box !important;
-  width:auto !important;
-  min-width:0 !important;
-  min-height:0 !important;
-  height:auto !important;
-  margin:0 !important;
-  flex:none !important;
-  align-self:stretch !important;
-  transform:none !important;
-  opacity:1 !important;
-  filter:none !important;
-  overflow:visible !important;
-  scroll-snap-align:none !important;
-  will-change:auto !important;
-}
-html body main .resume-panel.resume-fragments-ready,
-html body main .resume-panel.is-glass-shattered,
-html body main .resume-panel.is-glass-assembled {
-  transform:none !important;
-  opacity:1 !important;
-  filter:none !important;
-  overflow:visible !important;
-}
-html body main .resume-panel .resume-glass-shard {
-  display:none !important;
-  content:none !important;
+  display: contents !important;
 }
 
-/* Medium/desktop layouts: consistent two-column cards, with the final tile
-   spanning the row when a section contains three cards. */
-@media (min-width:761px) {
+html body main .resume-track .resume-panel {
+  display: flex !important;
+  flex-direction: column !important;
+  position: relative !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 24px !important;
+  flex: none !important;
+  align-self: stretch !important;
+  transform: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+  scroll-snap-align: none !important;
+  will-change: auto !important;
+}
+
+html body main .resume-panel .skill-tags {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  margin-top: 10px !important;
+}
+
+html body main .resume-panel .resume-glass-shard {
+  display: none !important;
+  content: none !important;
+}
+
+/* Desktop / tablet grid layout */
+@media (min-width: 761px) {
   html body main .about-grid,
   html body main .project-grid {
-    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
   html body main .about-grid > :last-child,
   html body main .project-grid > :last-child {
-    grid-column:1 / -1;
+    grid-column: 1 / -1;
   }
   html body main .about-detail-strip {
-    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
 
-/* Phone layout: one card per row, no sideways slider or clipped content. */
-@media (max-width:760px) {
+/* Phone layout: single clean column, zero horizontal overflow or clipping */
+@media (max-width: 760px) {
   html body main .about-grid,
   html body main .project-grid,
   html body main .about-detail-strip,
   html body main .resume-track {
-    grid-template-columns:minmax(0,1fr) !important;
-    grid-auto-rows:auto !important;
-    gap:14px !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-auto-rows: auto !important;
+    gap: 14px !important;
   }
   html body main .about-grid > :last-child,
   html body main .project-grid > :last-child {
-    grid-column:auto;
+    grid-column: auto !important;
   }
-  html body main .resume-track .resume-panel {
-    width:100% !important;
-    min-width:0 !important;
-    min-height:0 !important;
-    height:auto !important;
+  html body main .resume-track .resume-panel,
+  html body main .about-detail-strip > div,
+  html body main .info-card,
+  html body main .project-card,
+  html body main .contact-card {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    padding: 20px !important;
   }
-  html body main .resume-panel .resume-glass-shard {
-    display:none !important;
-  }
-}
-@media (prefers-reduced-motion:reduce) {
-  html body main .resume-track { scroll-behavior:auto !important; }
 }
