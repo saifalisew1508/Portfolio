@@ -1,5 +1,6 @@
 const { createClient } = require('redis');
 const crypto = require('crypto');
+const { verifyOrigin } = require('./_lib/security');
 
 let redisClient;
 let redisPromise;
@@ -134,6 +135,7 @@ return result
 `;
 
 module.exports = async function handler(req, res) {
+  if (!verifyOrigin(req)) return reply(res, 403, { error: 'Blocked cross-origin request.' });
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return reply(res, 405, { error: 'Use POST.' });
