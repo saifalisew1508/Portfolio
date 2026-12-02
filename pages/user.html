@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1628">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Private User Portal — view and manage only your own saved notes, tasks, and bookmarks.">
+  <title>User Portal | Saif Ali</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/style.css">
+  <link rel="stylesheet" href="/styles/nav.css">
+  <link rel="stylesheet" href="/styles/layout-repair.css">
+  <link rel="stylesheet" href="/styles/liquid-glass.css">
+  <link rel="stylesheet" href="/styles/portal.css">
+  <script src="/scripts/liquid-glass-init.js" defer></script>
+  <script src="/scripts/user-portal.js" defer></script>
+</head>
+<body>
+<script>
+(function(){
+  var key='saif-theme-mode',mode='auto';
+  try{mode=localStorage.getItem(key)||'auto'}catch(e){}
+  function autoTheme(){var h=new Date().getHours();return h>=7&&h<19?'day':'night'}
+  function apply(){
+    var theme=mode==='day'||mode==='night'?mode:autoTheme();
+    document.documentElement.dataset.theme=theme;
+    if(document.body)document.body.dataset.theme=theme;
+    document.documentElement.style.colorScheme=theme;
+    return theme;
+  }
+  window.SiteTheme={
+    getMode:function(){return mode},
+    getTheme:function(){return mode==='day'||mode==='night'?mode:autoTheme()},
+    setMode:function(next){
+      mode=next==='day'||next==='night'?next:'auto';
+      try{localStorage.setItem(key,mode)}catch(e){}
+      apply();
+      window.dispatchEvent(new CustomEvent('site-theme-change',{detail:{mode:mode,theme:document.body.dataset.theme}}));
+    },
+    refresh:apply
+  };
+  apply();
+})();
+</script>
+
+<div class="ambient" aria-hidden="true"></div>
+
+<div id="site-glass-scene">
+  <header class="site-header">
+    <a class="wordmark" href="/" aria-label="Saif Ali home">saif<span>.</span></a>
+    <span class="portal-badge">USER ROUTE · PRIVATE SPACE</span>
+    <a class="header-cta" href="/">Portfolio <span>↗</span></a>
+  </header>
+
+  <main class="portal-wrap">
+    <section class="portal-hero">
+      <div>
+        <p class="portal-kicker">ISOLATED USER WORKSPACE</p>
+        <h1>Your private <span class="gradient-text">space.</span></h1>
+        <p class="portal-sub">Sign in to manage your personal notes, tasks, and bookmarks. Your data is isolated to your account only — no other user can see or edit it.</p>
+      </div>
+      <div id="user-header-actions" class="hidden">
+        <button type="button" class="portal-btn secondary" id="user-logout-btn">Sign Out</button>
+      </div>
+    </section>
+
+    <!-- Auth View -->
+    <section id="user-auth-view" class="auth-shell">
+      <div class="portal-card glass-card">
+        <div class="portal-tabs" role="tablist">
+          <button type="button" class="portal-tab active" id="tab-login" role="tab" aria-selected="true">Sign In</button>
+          <button type="button" class="portal-tab" id="tab-register" role="tab" aria-selected="false">Create Account</button>
+        </div>
+
+        <form id="user-login-form" class="portal-form">
+          <label for="login-email">EMAIL</label>
+          <input id="login-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+          <label for="login-password">PASSWORD</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="Enter your password">
+          <button type="submit" class="portal-btn">Sign In to User Portal</button>
+          <p class="portal-status" id="login-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <form id="user-register-form" class="portal-form hidden">
+          <label for="reg-name">FULL NAME</label>
+          <input id="reg-name" name="name" type="text" autocomplete="name" minlength="2" maxlength="60" required placeholder="Your name">
+          <label for="reg-email">EMAIL</label>
+          <input id="reg-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+          <label for="reg-password">PASSWORD (MIN 8 CHARS)</label>
+          <input id="reg-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required placeholder="Create a strong password">
+          <button type="submit" class="portal-btn">Create Private Account</button>
+          <p class="portal-status" id="register-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Authenticated Dashboard View -->
+    <section id="user-dashboard-view" class="hidden">
+      <div class="portal-grid">
+        <div class="portal-card glass-card">
+          <p class="stat-kicker">SIGNED IN AS</p>
+          <h3 id="profile-name" style="margin:0 0 6px;font-size:20px;">—</h3>
+          <p id="profile-email" class="portal-status" style="margin:0;">—</p>
+        </div>
+        <div class="portal-card glass-card">
+          <p class="stat-kicker">YOUR SAVED ITEMS</p>
+          <p class="stat-num" id="stat-total-items">0</p>
+        </div>
+        <div class="portal-card glass-card">
+          <p class="stat-kicker">DATA ISOLATION</p>
+          <p style="margin:0;font-size:13px;color:#86efac;">Active · Only your account can read or modify these items.</p>
+        </div>
+      </div>
+
+      <div class="portal-card glass-card" style="margin-bottom:20px;">
+        <h3 style="margin:0 0 14px;">Add Private Item</h3>
+        <form id="new-item-form" class="portal-form">
+          <label for="item-title">TITLE</label>
+          <input id="item-title" name="title" type="text" maxlength="100" required placeholder="e.g., Lab checklist or project idea">
+          <label for="item-category">CATEGORY</label>
+          <select id="item-category" name="category">
+            <option value="note">Note</option>
+            <option value="task">Task</option>
+            <option value="bookmark">Bookmark</option>
+          </select>
+          <label for="item-content">DETAILS</label>
+          <textarea id="item-content" name="content" rows="3" maxlength="1000" placeholder="Write private details visible only to you..."></textarea>
+          <button type="submit" class="portal-btn">Save to My Private Space</button>
+          <p class="portal-status" id="item-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="portal-card glass-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <h3 style="margin:0;">My Saved Items</h3>
+          <button type="button" class="portal-btn secondary small" id="refresh-items-btn">Refresh</button>
+        </div>
+        <div id="user-items-list" class="item-list"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="/scripts/navigation.js" defer></script>
+</body>
+</html>
