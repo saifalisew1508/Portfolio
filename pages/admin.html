@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1628">
+  <meta name="color-scheme" content="dark light">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin Panel | Saif Ali</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/style.css">
+  <link rel="stylesheet" href="/styles/nav.css">
+  <link rel="stylesheet" href="/styles/layout-repair.css">
+  <link rel="stylesheet" href="/styles/liquid-glass.css">
+  <link rel="stylesheet" href="/styles/portal.css">
+  <script src="/scripts/liquid-glass-init.js" defer></script>
+  <script src="/scripts/admin-portal.js" defer></script>
+</head>
+<body>
+<script>
+(function(){
+  var key='saif-theme-mode',mode='auto';
+  try{mode=localStorage.getItem(key)||'auto'}catch(e){}
+  function autoTheme(){var h=new Date().getHours();return h>=7&&h<19?'day':'night'}
+  function apply(){
+    var theme=mode==='day'||mode==='night'?mode:autoTheme();
+    document.documentElement.dataset.theme=theme;
+    if(document.body)document.body.dataset.theme=theme;
+    document.documentElement.style.colorScheme=theme;
+    return theme;
+  }
+  window.SiteTheme={
+    getMode:function(){return mode},
+    getTheme:function(){return mode==='day'||mode==='night'?mode:autoTheme()},
+    setMode:function(next){
+      mode=next==='day'||next==='night'?next:'auto';
+      try{localStorage.setItem(key,mode)}catch(e){}
+      apply();
+      window.dispatchEvent(new CustomEvent('site-theme-change',{detail:{mode:mode,theme:document.body.dataset.theme}}));
+    },
+    refresh:apply
+  };
+  apply();
+})();
+</script>
+
+<div class="ambient" aria-hidden="true"></div>
+
+<div id="site-glass-scene">
+  <header class="site-header">
+    <a class="wordmark" href="/" aria-label="Saif Ali home">saif<span>.</span></a>
+    <span class="portal-badge admin">ADMIN ROUTE · RESTRICTED</span>
+    <a class="header-cta" href="/user">User Portal <span>↗</span></a>
+  </header>
+
+  <main class="portal-wrap">
+    <section class="portal-hero">
+      <div>
+        <p class="portal-kicker">SEPARATED ADMIN CONSOLE</p>
+        <h1>Admin <span class="gradient-text">control.</span></h1>
+        <p class="portal-sub">Restricted server-verified admin route. Regular user accounts cannot access this panel or its API.</p>
+      </div>
+      <div id="admin-header-actions" class="hidden">
+        <button type="button" class="portal-btn secondary" id="admin-refresh-btn">Refresh</button>
+        <button type="button" class="portal-btn danger" id="admin-logout-btn">Sign Out</button>
+      </div>
+    </section>
+
+    <!-- Admin Sign-In View -->
+    <section id="admin-auth-view" class="auth-shell">
+      <div class="portal-card glass-card">
+        <h3 style="margin:0 0 12px;">Administrator Sign In</h3>
+        <p class="portal-status" style="margin:0 0 14px;">Uses server-side <code>ADMIN_EMAIL</code> and <code>ADMIN_PASSWORD_HASH</code> credentials.</p>
+        <form id="admin-login-form" class="portal-form">
+          <label for="admin-email">ADMIN EMAIL</label>
+          <input id="admin-email" name="email" type="email" autocomplete="email" required placeholder="admin@example.com">
+          <label for="admin-password">ADMIN PASSWORD</label>
+          <input id="admin-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter admin password">
+          <button type="submit" class="portal-btn">Unlock Admin Console</button>
+          <p class="portal-status" id="admin-login-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Admin Dashboard View -->
+    <section id="admin-dashboard-view" class="hidden">
+      <div class="portal-grid">
+        <div class="portal-card glass-card">
+          <p class="stat-kicker">TOTAL USERS</p>
+          <p class="stat-num" id="stat-total-users">0</p>
+        </div>
+        <div class="portal-card glass-card">
+          <p class="stat-kicker">ACTIVE ACCOUNTS</p>
+          <p class="stat-num" id="stat-active-users">0</p>
+        </div>
+        <div class="portal-card glass-card">
+          <p class="stat-kicker">SUSPENDED</p>
+          <p class="stat-num" id="stat-suspended-users">0</p>
+        </div>
+        <div class="portal-card glass-card">
+          <p class="stat-kicker">ACTIVE ARCADE ROOMS</p>
+          <p class="stat-num" id="stat-arcade-rooms">0</p>
+        </div>
+      </div>
+
+      <div class="portal-card glass-card" style="margin-bottom:20px;">
+        <h3 style="margin:0 0 6px;">Registered Users</h3>
+        <p class="portal-status" id="admin-action-status" role="status" aria-live="polite"></p>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>NAME</th>
+                <th>EMAIL</th>
+                <th>ITEMS</th>
+                <th>STATUS</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="portal-card glass-card">
+        <h3 style="margin:0 0 12px;">Recent Security Audit Log</h3>
+        <div id="admin-audit-list" class="item-list"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="/scripts/navigation.js" defer></script>
+</body>
+</html>
