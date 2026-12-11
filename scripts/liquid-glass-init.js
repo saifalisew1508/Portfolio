@@ -167,16 +167,35 @@
   }
 })();
 
-/* Progressive optical distortion. Browsers without SVG backdrop filters retain CSS glass. */
+
+/* Keep fixed UI outside filtered ancestors and apply a restrained final theme. */
 (function(){
- var ns='http://www.w3.org/2000/svg';
- if(!window.CSS||!CSS.supports('backdrop-filter','url("#optical-glass")'))return;
- var svg=document.createElementNS(ns,'svg');
- svg.setAttribute('aria-hidden','true');
- svg.style.cssText='position:absolute;width:0;height:0;pointer-events:none';
- svg.innerHTML='<defs><filter id="optical-glass" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".012 .025" numOctaves="1" seed="8" result="surface"/><feDisplacementMap in="SourceGraphic" in2="surface" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter></defs>';
- document.body.appendChild(svg);
- var style=document.createElement('style');
- style.textContent='@supports (backdrop-filter:url("#optical-glass")){html body .global-glass-nav,html body .header-cta{backdrop-filter:url("#optical-glass") blur(7px) saturate(150%) !important;}}';
- document.head.appendChild(style);
+ function repair(){
+  ['unit-picker-overlay','lab-picker-overlay'].forEach(function(id){var el=document.getElementById(id);if(el)document.body.appendChild(el)});
+  var style=document.createElement('style');
+  style.textContent=`
+html body{--surface:rgba(24,30,42,.88);--edge:rgba(255,255,255,.13);--subtle:#b8c2d2;--muted:#b8c2d2;}
+html body[data-theme="day"]{--surface:rgba(248,250,255,.94);--edge:rgba(35,55,85,.15);--subtle:#475569;--muted:#475569;}
+html body :is(.glass-card,.tool-panel,.game-panel,.resume-panel,.nav-card,.site-header,.global-glass-nav,.global-more-menu){background:var(--surface)!important;border:1px solid var(--edge)!important;outline:0!important;box-shadow:0 8px 24px #0002!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+html body :is(.glass-card,.site-header,.global-glass-nav,.global-more-menu,.nav-card)::before,html body :is(.glass-card,.site-header,.global-glass-nav,.global-more-menu,.nav-card)::after{content:none!important;display:none!important;}
+html body :is(.site-header,.global-glass-nav,.global-more-menu){backdrop-filter:blur(18px) saturate(120%)!important;-webkit-backdrop-filter:blur(18px) saturate(120%)!important;}
+html body .site-header{border-radius:0!important;border-width:0 0 1px!important;}
+html body .glass-card:hover,html body .glass-card:active{transform:none!important;}
+html body .glass-card > *{position:revert;z-index:auto;}
+html body :is(.currency-card-head,.unit-pair-grid,.field,.footer-top,.footer-bottom){background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+html body :is(.currency-card-head,.unit-pair-grid,.field)::before,html body :is(.currency-card-head,.unit-pair-grid,.field)::after{content:none!important;display:none!important;}
+html body :is(.panel-heading p,.result-meta,.currency-rate,.currency-name,.field label,.result-label,.status-line,.currency-card-head,.hint){color:var(--subtle)!important;}
+html body .unit-picker-overlay:not(.hidden){position:fixed!important;inset:0!important;z-index:10000!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:12px 12px env(safe-area-inset-bottom)!important;background:#0007!important;pointer-events:auto!important;}
+html body .unit-picker-overlay.hidden{display:none!important;}
+html body .unit-picker-sheet{position:relative!important;max-height:75dvh!important;width:min(640px,100%)!important;overflow:hidden!important;pointer-events:auto!important;border-radius:24px 24px 12px 12px!important;}
+html body .global-more-menu{display:none!important;}
+html body .global-nav-more.open .global-more-menu{display:block!important;}
+html body .global-glass-nav{overflow:visible!important;z-index:900!important;}
+html body .site-footer{display:block!important;}
+html body .site-footer .socials{position:static!important;transform:none!important;}
+@media(max-width:760px){html body .site-footer .socials{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;}html body .site-footer .socials a{min-width:0!important;transform:none!important;opacity:1!important;filter:none!important;}html body .global-glass-nav:not(.in-header){position:fixed!important;left:50%!important;bottom:max(12px,env(safe-area-inset-bottom))!important;top:auto!important;transform:translateX(-50%)!important;}html body .global-more-menu{max-height:55dvh!important;overflow:auto!important;}}
+`;
+  document.head.appendChild(style);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',repair,{once:true});else repair();
 })();
