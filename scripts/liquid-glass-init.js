@@ -166,3 +166,17 @@
     initGlassHighlight();
   }
 })();
+
+/* Progressive optical distortion. Browsers without SVG backdrop filters retain CSS glass. */
+(function(){
+ var ns='http://www.w3.org/2000/svg';
+ if(!window.CSS||!CSS.supports('backdrop-filter','url("#optical-glass")'))return;
+ var svg=document.createElementNS(ns,'svg');
+ svg.setAttribute('aria-hidden','true');
+ svg.style.cssText='position:absolute;width:0;height:0;pointer-events:none';
+ svg.innerHTML='<defs><filter id="optical-glass" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".012 .025" numOctaves="1" seed="8" result="surface"/><feDisplacementMap in="SourceGraphic" in2="surface" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter></defs>';
+ document.body.appendChild(svg);
+ var style=document.createElement('style');
+ style.textContent='@supports (backdrop-filter:url("#optical-glass")){html body .global-glass-nav,html body .header-cta{backdrop-filter:url("#optical-glass") blur(7px) saturate(150%) !important;}}';
+ document.head.appendChild(style);
+})();
