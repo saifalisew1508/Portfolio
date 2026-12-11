@@ -127,9 +127,27 @@ AED:['UAE Dirham','ae'],AUD:['Australian Dollar','au'],BDT:['Bangladeshi Taka','
 var currencyCodes=Object.keys(currencyInfo).sort();
 function fillCurrencySelect(id,selected){var el=$(id);currencyCodes.forEach(function(code){var op=document.createElement('option');op.value=code;op.textContent=code+' · '+currencyInfo[code][0];if(code===selected)op.selected=true;el.appendChild(op)})}
 fillCurrencySelect('currency-from','USD');fillCurrencySelect('currency-to','INR');
-function flagUrl(code){var country=currencyInfo[code]&&currencyInfo[code][1];return country?'https://flagcdn.com/w40/'+country+'.png':null}
-function updateCurrencyIdentity(side){var code=$('currency-'+side).value,info=currencyInfo[code],img=$('currency-'+side+'-flag'),fallback=$('currency-'+side+'-fallback');$('currency-'+side+'-code').textContent=code;$('currency-'+side+'-name').textContent=info?info[0]:'Currency';var src=flagUrl(code);img.onerror=function(){img.classList.add('hidden');fallback.classList.remove('hidden')};img.onload=function(){img.classList.remove('hidden');fallback.classList.add('hidden')};if(src){fallback.classList.add('hidden');img.classList.remove('hidden');img.src=src;img.alt=info[0]+' flag'}else{img.removeAttribute('src');img.classList.add('hidden');fallback.textContent=code.slice(0,1)||'¤';fallback.classList.remove('hidden');img.alt='Flag unavailable'}} 
-['from','to'].forEach(function(side){$('currency-'+side).addEventListener('change',function(){updateCurrencyIdentity(side)})});
+function updateCurrencyIdentity(side) {
+ const code = $('currency-'+side).value;
+ const [name, country] = currencyInfo[code];
+ const image = $('currency-'+side+'-flag');
+ const fallback = $('currency-'+side+'-fallback');
+
+ $('currency-'+side+'-code').textContent = code;
+ $('currency-'+side+'-name').textContent = name;
+ fallback.textContent = code.slice(0, 2);
+ fallback.classList.remove('hidden');
+ image.classList.add('hidden');
+ image.onload = () => {
+  image.classList.remove('hidden');
+  fallback.classList.add('hidden');
+ };
+ image.src = 'https://flagcdn.com/w40/' + country + '.png';
+}
+['from','to'].forEach(side => {
+ $('currency-'+side).addEventListener('change', () => updateCurrencyIdentity(side));
+ updateCurrencyIdentity(side);
+});
 function currencyStatus(message,state){$('currency-status').textContent=message;$('currency-status').className='status-line'+(state?' '+state:'')}
 function currencyLive(ready,label){$('currency-live-dot').classList.toggle('ready',ready);$('currency-live-label').textContent=label}
 $('currency-convert').addEventListener('click',async function(){var amount=Number($('currency-amount').value),from=$('currency-from').value,to=$('currency-to').value,btn=this;if(!Number.isFinite(amount)||amount<0){currencyStatus('Enter a valid amount greater than or equal to zero.','error');currencyLive(false,'RATE STATUS · INVALID INPUT');return}btn.disabled=true;btn.textContent='Fetching rate…';currencyLive(false,'RATE STATUS · LOADING');currencyStatus('Connecting to Frankfurter exchange rates…');$('currency-result').textContent='…';try{var rate,date;if(from===to){rate=1;date='No external rate needed'}else{var url='https://api.frankfurter.dev/v2/rate/'+encodeURIComponent(from.toLowerCase())+'/'+encodeURIComponent(to.toLowerCase());var response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error('Exchange-rate service returned '+response.status);var data=await response.json();if(typeof data.rate!=='number')throw Error('Rate unavailable for this currency pair');rate=data.rate;date=data.date||'Latest available'}$('currency-result').textContent=(amount*rate).toLocaleString(undefined,{maximumFractionDigits:6})+' '+to;pulse('currency-result');$('currency-meta').textContent=from===to?'Same currency selected. No exchange required.':'1 '+from+' = '+rate.toLocaleString(undefined,{maximumFractionDigits:8})+' '+to+' · Reference rate date: '+date;$('currency-result-meta').textContent=from===to?'No exchange required.':('Reference exchange rate · '+date);$('currency-live-label').textContent=from===to?'RATE STATUS · SAME CURRENCY':'RATE STATUS · RATE LOADED';currencyLive(from!==to,$('currency-live-label').textContent);currencyStatus(from===to?'Same currency selected.':'Exchange rate loaded successfully.','success')}catch(err){$('currency-result').textContent='—';$('currency-result-meta').textContent='No result available. Check your connection or try again later.';$('currency-meta').textContent='Rates could not be retrieved.';currencyLive(false,'RATE STATUS · OFFLINE / ERROR');currencyStatus('Could not load rates. '+(navigator.onLine?'The rate service may be unavailable.':'You appear to be offline.'),'error')}finally{btn.disabled=false;btn.textContent='Convert currency ↗'}});
@@ -244,8 +262,11 @@ function renderUnitCategories(){
 }
 function openUnitPicker(target){
  unitPickerTarget=target;unitSearchValue='';$('unit-picker-search').value='';$('unit-picker-search-wrap').classList.toggle('hidden',unitCategory==='numberSystem');
- $('unit-picker-title').textContent='Select unit';renderUnitPicker();$('unit-picker-overlay').classList.remove('hidden');$('unit-picker-overlay').setAttribute('aria-hidden','false');document.body.style.overflow='';
- if(unitCategory!=='numberSystem')$('unit-picker-search').focus();
+ renderUnitPicker();
+ showUnitPickerDialog('unit', target);
+ if (unitCategory !== 'numberSystem' && matchMedia('(pointer: fine)').matches) {
+  $('unit-picker-search').focus({ preventScroll: true });
+ }
 }
 function renderUnitPicker(){
  var list=$('unit-picker-list');list.innerHTML='';var groups=unitCatalog[unitCategory],query=unitSearchValue.trim().toLowerCase();
@@ -260,12 +281,14 @@ function renderUnitPicker(){
  });
  if(!list.children.length){var empty=document.createElement('div');empty.className='unit-picker-group';empty.textContent='No matching units';list.appendChild(empty)}
 }
-function closeUnitPicker(){$('unit-picker-overlay').classList.add('hidden');$('unit-picker-overlay').setAttribute('aria-hidden','true');document.body.style.overflow='';var trigger=$(unitPickerTarget==='unit-from'?'unit-from-trigger':'unit-to-trigger');if(trigger)trigger.focus({preventScroll:true})}
+function showUnitPickerDialog(prefix, target) {
+ $(target+'-trigger').focus({ preventScroll: true });
+ $(prefix+'-picker-dialog').showModal();
+}
+function closeUnitPicker() { $('unit-picker-dialog').close(); }
 renderUnitCategories();unitSelections.length=unitDefaults.length.slice();updateUnitButtons();
 $('unit-from-trigger').addEventListener('click',function(){openUnitPicker('unit-from')});
 $('unit-to-trigger').addEventListener('click',function(){openUnitPicker('unit-to')});
-$('unit-picker-cancel').addEventListener('click',closeUnitPicker);
-$('unit-picker-overlay').addEventListener('click',function(e){if(e.target===$('unit-picker-overlay'))closeUnitPicker()});
 $('unit-picker-search').addEventListener('input',function(){unitSearchValue=this.value;renderUnitPicker()});
 function tempToC(v,u){if(u==='C')return v;if(u==='F')return (v-32)*5/9;if(u==='K')return v-273.15;if(u==='R')return v*5/9-273.15;if(u==='Re')return v*1.25;return NaN}
 function cToTemp(c,u){if(u==='C')return c;if(u==='F')return c*9/5+32;if(u==='K')return c+273.15;if(u==='R')return (c+273.15)*9/5;if(u==='Re')return c*.8;return NaN}
@@ -311,8 +334,8 @@ function allLabUnits(){return labMassGroups.concat(labMolarGroups,labActivityGro
 function labUnitInfo(value){return allLabUnits().find(function(u){return u.value===value})}
 function setLabTrigger(id,value){var info=labUnitInfo(value);$(id).innerHTML=(info?info.label:'Select unit')+'<span>⌄</span>'}
 function updateLabButtons(){var pair=labSelections[labKind];setLabTrigger('lab-from-trigger',pair[0]);setLabTrigger('lab-to-trigger',pair[1])}
-function openLabPicker(target){unitPickerTarget=target;var groups=labMassGroups.concat(labMolarGroups,labActivityGroups),list=$('lab-picker-list');list.innerHTML='';$('lab-picker-title').textContent='Select unit';groups.forEach(function(group){var heading=document.createElement('div');heading.className='unit-picker-group';heading.textContent=group.group;list.appendChild(heading);group.units.forEach(function(unit){var button=document.createElement('button');button.type='button';button.className='unit-picker-option'+(labSelections[labKind][target==='lab-from'?0:1]===unit[1]?' selected':'');button.textContent=unit[0];button.addEventListener('click',function(){var pair=labSelections[labKind].slice();pair[target==='lab-from'?0:1]=unit[1];labSelections[labKind]=pair;updateLabButtons();closeLabPicker()});list.appendChild(button)})});$('lab-picker-overlay').classList.remove('hidden');document.body.style.overflow=''}
-function closeLabPicker(){$('lab-picker-overlay').classList.add('hidden');document.body.style.overflow=''}
+function openLabPicker(target){unitPickerTarget=target;var groups=labMassGroups.concat(labMolarGroups,labActivityGroups),list=$('lab-picker-list');list.innerHTML='';$('lab-picker-title').textContent='Select unit';groups.forEach(function(group){var heading=document.createElement('div');heading.className='unit-picker-group';heading.textContent=group.group;list.appendChild(heading);group.units.forEach(function(unit){var button=document.createElement('button');button.type='button';button.className='unit-picker-option'+(labSelections[labKind][target==='lab-from'?0:1]===unit[1]?' selected':'');button.textContent=unit[0];button.addEventListener('click',function(){var pair=labSelections[labKind].slice();pair[target==='lab-from'?0:1]=unit[1];labSelections[labKind]=pair;updateLabButtons();closeLabPicker()});list.appendChild(button)})});showUnitPickerDialog('lab', target)}
+function closeLabPicker() { $('lab-picker-dialog').close(); }
 function renderLabModes(){document.querySelectorAll('[data-lab-kind]').forEach(function(button){var active=button.dataset.labKind===labKind;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active))})}
 document.querySelectorAll('[data-lab-kind]').forEach(function(button){button.addEventListener('click',function(){
  labKind=button.dataset.labKind;renderLabModes();
@@ -321,13 +344,21 @@ document.querySelectorAll('[data-lab-kind]').forEach(function(button){button.add
  $('lab-calculations-workspace').classList.toggle('hidden',!calculations);
  if(!calculations){labSelections[labKind]=labSelections[labKind]|| (labKind==='mass'?['mg/dL','g/L']:['mmol/L','µmol/L']);updateLabButtons();$('lab-result').textContent='—';$('lab-formula').textContent='';$('lab-status').textContent=labKind==='mass'?'Mass concentration mode selected.':'Molar concentration mode selected.';$('lab-status').className='status-line'}
  })});
-updateLabButtons();renderLabModes();renderMolarOptions();
+updateLabButtons();renderLabModes();
 document.querySelectorAll('[data-lab-concentration]').forEach(function(button){button.addEventListener('click',function(){labKind=button.dataset.labConcentration;document.querySelectorAll('[data-lab-concentration]').forEach(function(b){var on=b===button;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});$('lab-mass-workspace').classList.toggle('hidden',labKind!=='mass');$('lab-molar-workspace').classList.toggle('hidden',labKind!=='molar');if(labKind==='mass'){labSelections.mass=labSelections.mass||['mg/dL','g/L'];updateLabButtons();$('lab-status').textContent='Mass concentration mode selected.';$('lab-status').className='status-line'}else{$('lab-molar-status').textContent='Molar concentration mode selected.';$('lab-molar-status').className='status-line'}})});
 
 $('lab-from-trigger').addEventListener('click',function(){openLabPicker('lab-from')});
 $('lab-to-trigger').addEventListener('click',function(){openLabPicker('lab-to')});
-$('lab-picker-cancel').addEventListener('click',closeLabPicker);
-$('lab-picker-overlay').addEventListener('click',function(e){if(e.target===$('lab-picker-overlay'))closeLabPicker()});
+['unit', 'lab'].forEach(prefix => {
+ const dialog = $(prefix+'-picker-dialog');
+ $(prefix+'-picker-cancel').addEventListener('click', () => dialog.close());
+ dialog.addEventListener('click', event => {
+  if (event.target !== dialog) return;
+  const bounds = dialog.getBoundingClientRect();
+  if (event.clientX < bounds.left || event.clientX > bounds.right ||
+      event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+ });
+});
 $('lab-mw-mode').addEventListener('change',function(){$('lab-mw-manual-wrap').classList.toggle('hidden',this.value!=='manual')});
 function getAnalyte(){return analytes[$('lab-test').value.trim().toLowerCase()]||null}
 $('lab-test').addEventListener('input',function(){var a=getAnalyte();$('lab-analyte-note').textContent=a?(a.mw?'Selected '+a.name+' · approximate molecular weight '+a.mw+' g/mol. Verify the analyte, specimen and method.':a.name+' · '+a.reason):'Choose a listed analyte or enter a verified molecular weight manually. Activity-unit assays cannot be converted to molar concentration.'});
@@ -360,6 +391,7 @@ var activityFactors={'IU/L':1,'mIU/L':.001,'IU/mL':1000,'µIU/mL':.001,'µIU/L':
 var molarTest=$('lab-molar-test'),molarOut=$('lab-molar-output-unit');
 function renderMolarOptions(){var key=molarTest.value.trim().toLowerCase(),p=molarProfiles[key];molarOut.innerHTML='<option value="">Select output unit</option>';$('lab-molar-result').textContent='—';if(!p){$('lab-molar-source-note').textContent='Choose a test to display its expected source unit.';return}$('lab-molar-source-note').textContent='Expected input unit for '+molarTest.value+': '+p.source+'. Enter the reported result in this unit.';var opts=p.activity?Object.keys(activityFactors):p.directMolar?Object.keys(molarFactors):p.mw?Object.keys(molarFactors):Object.keys(molarMassFactors);opts.forEach(function(u){var o=document.createElement('option');o.value=u;o.textContent=u;molarOut.appendChild(o)});molarOut.value=p.activity?p.source:p.directMolar?'mmol/L':p.mw?'nmol/L':'µg/L'}
 molarTest.addEventListener('change',renderMolarOptions);
+renderMolarOptions();
 $('lab-molar-convert').addEventListener('click',function(){var raw=$('lab-molar-value').value,v=Number(raw),p=molarProfiles[molarTest.value.trim().toLowerCase()],u=molarOut.value;function fail(m){$('lab-molar-status').textContent=m;$('lab-molar-status').className='status-line error';$('lab-molar-result').textContent='—'}if(raw===''||!Number.isFinite(v)||v<0)return fail('Enter a valid non-negative result.');if(!p)return fail('Select a test.');if(!u)return fail('Select an output unit.');var result,formula;if(p.activity){if(!(u in activityFactors))return fail(p.reason);result=v*activityFactors[p.source]/activityFactors[u];formula='Activity-unit scaling: '+v+' '+p.source+' → '+u+'. This is not a molar conversion.'}else if(p.directMolar){if(!(u in molarFactors))return fail('Choose a molar output unit.');result=v*molarFactors[p.source]/molarFactors[u];formula='Molar unit scaling: '+v+' '+p.source+' → '+u+'.'}else if(p.mw){if(!(u in molarFactors))return fail('Choose a molar output unit.');var gL=v*molarMassFactors[p.source];result=(gL/p.mw)/molarFactors[u];formula=v+' '+p.source+' = '+gL+' g/L; ÷ '+p.mw+' g/mol, then scaled to '+u+'.'}else{if(!(u in molarMassFactors))return fail(p.reason);result=v*molarMassFactors[p.source]/molarMassFactors[u];formula='Mass-unit conversion only: '+v+' '+p.source+' → '+u+'. '+p.reason}if(!Number.isFinite(result))return fail('Conversion is outside the supported numerical range.');$('lab-molar-result').textContent=Number(result.toPrecision(10)).toLocaleString(undefined,{maximumFractionDigits:10})+' '+u;$('lab-molar-formula').textContent=formula;$('lab-molar-status').textContent='Converted. Verify the assay, specimen and reporting unit before clinical use.';$('lab-molar-status').className='status-line success';pulse('lab-molar-result')});
 
 /* Derived clinical calculations. HOMA1-IR is a linear approximation, not Oxford HOMA2. */
@@ -503,25 +535,28 @@ document.addEventListener('pointerdown',function(e){var key=e.target.closest('.c
 window.addEventListener('pointerup',clearCalcKeyPress,{passive:true});
 window.addEventListener('pointercancel',clearCalcKeyPress,{passive:true});
 window.addEventListener('blur',clearCalcKeyPress);
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!$('unit-picker-overlay').classList.contains('hidden'))closeUnitPicker();if(!$('lab-picker-overlay').classList.contains('hidden'))closeLabPicker()}});
 
 /* Shared touch-friendly numeric keypad for every numeric converter and clinical field. */
 (function(){
- var pad=$('virtual-keypad'),target=null;
+ var pad=$('virtual-keypad'),target=null,pendingNumber=null;
  if(!pad)return;
  function eligible(el){return el&&el.matches('input')&&(el.dataset.virtualKeyboard==='true'||el.type==='number'||el.inputMode==='decimal')&&!el.readOnly&&!el.disabled;}
- function open(el){if(!eligible(el))return;target=el;var t=$('virtual-keypad-toggle');if(t)t.setAttribute('aria-pressed',String(!pad.classList.contains('hidden')));}
- function close(blur){pad.classList.add('hidden');var old=target;target=null;var t=$('virtual-keypad-toggle');if(t)t.setAttribute('aria-pressed','false');if(blur&&old)old.blur();}
+ function open(el){if(!eligible(el))return;if(target!==el)pendingNumber=null;target=el;var t=$('virtual-keypad-toggle');if(t)t.setAttribute('aria-pressed',String(!pad.classList.contains('hidden')));}
+ function close(blur){pad.classList.add('hidden');var old=target;target=null;pendingNumber=null;var t=$('virtual-keypad-toggle');if(t)t.setAttribute('aria-pressed','false');if(blur&&old)old.blur();}
  document.addEventListener('focusin',function(e){if(eligible(e.target))open(e.target);else if(!e.target.closest('#virtual-keypad')&&!e.target.closest('#virtual-keypad-toggle'))close(false);});
  document.addEventListener('click',function(e){var el=e.target.closest('input');if(el&&eligible(el))open(el);var t=e.target.closest('#virtual-keypad-toggle');if(t){if(pad.classList.contains('hidden')){if(!target){target=document.activeElement;if(!eligible(target))target=document.querySelector('.tool-panel.active input[data-virtual-keyboard="true"]')}if(target)pad.classList.remove('hidden')}else close(false);t.setAttribute('aria-pressed',String(!pad.classList.contains('hidden')));}});
- function update(value){if(!target)return;var input=target,current=input.value||'';
+ document.addEventListener('input',function(e){if(e.isTrusted&&e.target===target)pendingNumber=null;});
+ function update(value){if(!target)return;var input=target,current=pendingNumber??input.value;
  if(value==='clear')current='';
  else if(value==='back')current=current.slice(0,-1);
  else if(value==='done'){close(true);return;}
  else if(value==='-'){current=current.startsWith('-')?current.slice(1):'-'+current;}
- else if(value==='.' ){if(current.includes('.'))return;current=current?current+'.':'0.';}
+ else if(value==='.' ){if(current.includes('.'))return;current=(current===''||current==='-'?current+'0':current)+'.';}
  else current+=value;
- input.value=current;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));
+ // Number inputs discard incomplete values such as "2." or "-".
+ pendingNumber=input.type==='number'&&(current.endsWith('.')||current==='-')?current:null;
+ input.value=pendingNumber?(current==='-'?'':current.slice(0,-1)):current;
+ input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));
  }
  pad.addEventListener('pointerdown',function(e){if(e.target.closest('button'))e.preventDefault()});
  pad.addEventListener('click',function(e){var b=e.target.closest('[data-vk]');if(b)update(b.dataset.vk)});

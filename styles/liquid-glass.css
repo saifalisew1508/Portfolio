@@ -1,397 +1,230 @@
-/* ==========================================================================
-   iOS 26 Element-Bound Liquid Glass & Unified Music-Page Aurora Backdrop
-   Every glass surface is strictly coupled to its own DOM box so it can NEVER
-   shift, stretch, or drift on tall mobile pages or resize events.
-   ========================================================================== */
-
-:root {
-  --aurora-c1: #244a78;
-  --aurora-c2: #345c9a;
-  --aurora-c3: #5969a8;
-  --aurora-c4: #245c79;
-  --ios-glass-bg: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(210, 228, 255, 0.06) 46%,
-    rgba(110, 150, 235, 0.09) 100%
-  );
-  --ios-glass-border: rgba(235, 245, 255, 0.28);
-  --ios-glass-border-hover: rgba(255, 255, 255, 0.44);
-  --ios-glass-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.46),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
-    inset 1px 0 0 rgba(255, 255, 255, 0.14),
-    0 18px 42px rgba(4, 10, 26, 0.34);
-  --ios-glass-shadow-hover:
-    inset 0 1px 0 rgba(255, 255, 255, 0.58),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
-    inset 1px 0 0 rgba(255, 255, 255, 0.2),
-    0 24px 52px rgba(4, 12, 32, 0.42);
-  --ios-glass-blur: blur(22px) saturate(195%) brightness(1.06);
-}
-
-body[data-theme="day"] {
-  --ios-glass-bg: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.68) 0%,
-    rgba(240, 246, 255, 0.44) 52%,
-    rgba(195, 218, 255, 0.34) 100%
-  );
-  --ios-glass-border: rgba(255, 255, 255, 0.78);
-  --ios-glass-border-hover: rgba(255, 255, 255, 0.94);
-  --ios-glass-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    inset 0 -1px 0 rgba(120, 145, 200, 0.14),
-    0 14px 36px rgba(32, 54, 98, 0.12);
-  --ios-glass-shadow-hover:
-    inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    inset 0 -1px 0 rgba(120, 145, 200, 0.2),
-    0 20px 44px rgba(32, 54, 98, 0.16);
-  --ios-glass-blur: blur(22px) saturate(185%) brightness(1.03);
-}
-
-/* Unified Music-Page Aurora Background (identical on index.html, music.html, user.html, admin.html) */
+/* One viewport background for all pages. The gradient also covers devices without WebGL. */
 html body,
 html body.home-page {
-  background-color: #0b1628 !important;
-  background-image: none !important;
+  --backdrop-base: #111e35;
+  --backdrop-blue: #28516f;
+  --backdrop-violet: #303d66;
+  --glass-tint: rgba(10, 22, 43, .22);
+  --glass-chrome: rgba(10, 22, 43, .64);
+  --glass-solid: #1d304a;
+  --glass-shine: rgba(235, 249, 255, .20);
+  --glass-rim: rgba(220, 240, 255, .30);
+  --glass-rim-highlight: rgba(242, 251, 255, .49);
+  --glass-shadow: rgba(3, 10, 25, .32);
+  --muted: #becbe0;
+  --subtle: #c3cee2;
+  background: var(--backdrop-base) !important;
 }
 
 html body[data-theme="day"],
 html body.home-page[data-theme="day"] {
-  background-color: #dfe9f8 !important;
+  --backdrop-base: #e2ecfa;
+  --backdrop-blue: #b7dcef;
+  --backdrop-violet: #cbd0f6;
+  --glass-tint: rgba(244, 249, 255, .36);
+  --glass-chrome: rgba(240, 247, 255, .79);
+  --glass-solid: #edf4fc;
+  --glass-shine: rgba(255, 255, 255, .79);
+  --glass-rim: rgba(63, 92, 143, .24);
+  --glass-rim-highlight: rgba(255, 255, 255, .94);
+  --glass-shadow: rgba(42, 70, 115, .17);
+  --muted: #435775;
+  --subtle: #435775;
 }
 
-#aurora-canvas {
-  position: fixed !important;
-  inset: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  z-index: 0 !important;
-  pointer-events: none !important;
+.site-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 14% 12%, var(--backdrop-blue), transparent 70%),
+    radial-gradient(ellipse at 90% 78%, var(--backdrop-violet), transparent 68%),
+    var(--backdrop-base);
+}
+
+.site-backdrop canvas {
   display: block;
+  width: 100%;
+  height: 100%;
 }
 
-html body .ambient,
-html body.home-page .ambient {
-  position: fixed !important;
-  inset: 0 !important;
-  z-index: 0 !important;
-  pointer-events: none !important;
-  overflow: hidden !important;
-  opacity: 1 !important;
-  background:
-    radial-gradient(ellipse 68% 58% at 18% 22%, rgba(36, 92, 121, 0.72), transparent 62%),
-    radial-gradient(ellipse 65% 58% at 80% 18%, rgba(52, 92, 154, 0.68), transparent 62%),
-    radial-gradient(ellipse 72% 62% at 62% 78%, rgba(89, 105, 168, 0.56), transparent 64%),
-    radial-gradient(ellipse 64% 58% at 22% 84%, rgba(36, 74, 120, 0.68), transparent 64%),
-    linear-gradient(155deg, #0d1d33 0%, #10203a 48%, #0c172c 100%) !important;
+.site-backdrop canvas[hidden] { display: none; }
+
+.glass-filter-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
 }
 
-html body .ambient::before,
-html body.home-page .ambient::before,
-html body .ambient::after,
-html body.home-page .ambient::after {
-  content: "" !important;
-  position: absolute !important;
-  width: 70vmax !important;
-  height: 70vmax !important;
-  border-radius: 50% !important;
-  filter: blur(84px) !important;
-  pointer-events: none !important;
-  will-change: transform !important;
-  mix-blend-mode: screen !important;
-  opacity: 0.42 !important;
-}
-
-html body .ambient::before,
-html body.home-page .ambient::before {
-  top: -22vmax !important;
-  left: -16vmax !important;
-  background: radial-gradient(circle, rgba(36, 118, 156, 0.72) 0%, rgba(52, 92, 154, 0.28) 46%, transparent 72%) !important;
-  animation: ios-aurora-drift-a 26s ease-in-out infinite alternate !important;
-}
-
-html body .ambient::after,
-html body.home-page .ambient::after {
-  right: -18vmax !important;
-  bottom: -24vmax !important;
-  background: radial-gradient(circle, rgba(96, 114, 196, 0.68) 0%, rgba(36, 74, 120, 0.28) 48%, transparent 72%) !important;
-  animation: ios-aurora-drift-b 32s ease-in-out infinite alternate !important;
-}
-
-html body[data-theme="day"] .ambient,
-html body.home-page[data-theme="day"] .ambient {
-  background:
-    radial-gradient(ellipse 68% 58% at 18% 22%, rgba(128, 198, 232, 0.48), transparent 62%),
-    radial-gradient(ellipse 65% 58% at 80% 18%, rgba(132, 174, 245, 0.46), transparent 62%),
-    radial-gradient(ellipse 72% 62% at 62% 78%, rgba(170, 166, 240, 0.40), transparent 64%),
-    linear-gradient(155deg, #e7f0fc 0%, #eef3fc 52%, #e1ecfa 100%) !important;
-}
-
-html body[data-theme="day"] .ambient::before,
-html body[data-theme="day"] .ambient::after,
-html body.home-page[data-theme="day"] .ambient::before,
-html body.home-page[data-theme="day"] .ambient::after {
-  mix-blend-mode: multiply !important;
-  opacity: 0.28 !important;
-}
-
-@keyframes ios-aurora-drift-a {
-  0% { transform: translate3d(0, 0, 0) scale(0.95); }
-  100% { transform: translate3d(12vw, 10vh, 0) scale(1.12); }
-}
-
-@keyframes ios-aurora-drift-b {
-  0% { transform: translate3d(0, 0, 0) scale(1.06); }
-  100% { transform: translate3d(-12vw, -10vh, 0) scale(0.94); }
-}
-
-html body #fog-canvas,
-html body.home-page #fog-canvas {
-  position: fixed !important;
-  inset: 0 !important;
-  z-index: 1 !important;
-  opacity: 0.34 !important;
-  mix-blend-mode: screen !important;
-  pointer-events: none !important;
-}
-
-html body[data-theme="day"] #fog-canvas,
-html body.home-page[data-theme="day"] #fog-canvas {
-  opacity: 0.16 !important;
-  mix-blend-mode: multiply !important;
-}
-
-/* Keep page scene and content cleanly above the fixed aurora backdrop */
-html body #site-glass-scene,
-html body main,
-html body .site-footer {
+html body :is(#site-glass-scene, main, .site-footer) {
   position: relative !important;
   z-index: 2 !important;
   background: transparent !important;
 }
 
-/* ==========================================================================
-   Element-Bound iOS 26 Liquid Glass Cards, Panels & Controls
-   ========================================================================== */
-html body .glass-card,
-html body .resume-panel,
-html body .about-detail-strip > div,
-html body .music-section,
-html body .youtube-player-container,
-html body .portal-card {
-  position: relative !important;
-  isolation: isolate !important;
-  overflow: hidden !important;
-  border-radius: 22px !important;
-  background: var(--ios-glass-bg) !important;
-  border: 1px solid var(--ios-glass-border) !important;
-  box-shadow: var(--ios-glass-shadow) !important;
-  -webkit-backdrop-filter: var(--ios-glass-blur) !important;
-  backdrop-filter: var(--ios-glass-blur) !important;
-  transition:
-    border-color 0.24s ease,
-    box-shadow 0.24s ease,
-    background 0.24s ease,
-    transform 0.2s ease !important;
-}
-
-/* Specular dome highlight & interactive cursor sheen strictly clipped to card bounds */
-html body .glass-card::before,
-html body .resume-panel::before,
-html body .about-detail-strip > div::before,
-html body .portal-card::before {
-  content: "" !important;
-  display: block !important;
-  position: absolute !important;
-  inset: 0 !important;
-  z-index: 0 !important;
-  pointer-events: none !important;
-  border-radius: inherit !important;
+/* Layer the reflection and rim onto the surface itself, inside its existing bounds. */
+html body :is(.glass-card, .resume-panel.resume-skill-card, .about-detail-strip > div,
+  .nav-card, .site-header, .global-glass-nav.glass-card, .global-more-menu.global-more-menu-glass,
+  .header-cta, .round-link, .socials a, .virtual-keypad, .math-layout) {
+  --surface-fill: var(--glass-solid);
+  --surface-filter: blur(8px) saturate(145%);
   background:
-    radial-gradient(
-      260px circle at var(--lg-x, 26%) var(--lg-y, 12%),
-      rgba(255, 255, 255, 0.22) 0%,
-      rgba(175, 215, 255, 0.08) 38%,
-      transparent 72%
-    ),
-    linear-gradient(
-      165deg,
-      rgba(255, 255, 255, 0.16) 0%,
-      rgba(255, 255, 255, 0.03) 26%,
-      transparent 52%,
-      rgba(130, 185, 255, 0.07) 100%
-    ) !important;
-  opacity: 0.9 !important;
+    radial-gradient(ellipse 110% 100% at var(--glass-x, 12%) var(--glass-y, 0%), var(--glass-shine), transparent 58%),
+    linear-gradient(153deg, transparent 25%, rgba(183, 217, 255, .09) 76%, rgba(221, 240, 255, .16)),
+    var(--surface-fill) !important;
+  border: 1px solid var(--glass-rim) !important;
+  box-shadow:
+    inset 0 1px 1px var(--glass-rim-highlight),
+    inset 1px 0 1px rgba(238, 248, 255, .15),
+    inset 0 -1px 1px rgba(153, 198, 255, .26),
+    0 12px 32px var(--glass-shadow) !important;
+  -webkit-backdrop-filter: var(--surface-filter) !important;
+  backdrop-filter: var(--surface-filter) !important;
 }
 
-/* Crisp top-edge refractive rim highlight */
-html body .glass-card::after,
-html body .resume-panel::after,
-html body .about-detail-strip > div::after,
-html body .portal-card::after {
-  content: "" !important;
-  display: block !important;
-  position: absolute !important;
-  inset: 0 !important;
-  z-index: 0 !important;
-  pointer-events: none !important;
-  border-radius: inherit !important;
-  padding: 1px !important;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.52) 0%,
-    rgba(160, 210, 255, 0.18) 35%,
-    rgba(255, 255, 255, 0.04) 68%,
-    rgba(165, 200, 255, 0.28) 100%
-  ) !important;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  html body :is(.glass-card, .resume-panel.resume-skill-card, .about-detail-strip > div,
+    .nav-card, .header-cta, .round-link, .socials a, .math-layout) {
+    --surface-fill: var(--glass-tint);
+  }
+
+  html body :is(.site-header, .global-glass-nav.glass-card, .global-more-menu.global-more-menu-glass,
+    .unit-picker-sheet.glass-card, .virtual-keypad) {
+    --surface-fill: var(--glass-chrome);
+    --surface-filter: blur(18px) saturate(145%);
+  }
+
+  html body .site-header,
+  html body .global-glass-nav.glass-card:not(.in-header) {
+    backdrop-filter: var(--glass-refraction,) blur(12px) saturate(150%) !important;
+  }
+
+  html body .global-glass-nav.glass-card.in-header {
+    --surface-fill: var(--glass-tint);
+  }
+
+  /* Nested surfaces keep the reflections of the parent without stacking blur passes. */
+  html body .glass-card :is(.glass-card, .nav-card, .math-layout) {
+    --surface-filter: none;
+  }
 }
 
-/* Keep card content above the specular sheen pseudo-elements */
-html body .glass-card > *,
-html body .resume-panel > *,
-html body .about-detail-strip > div > *,
-html body .portal-card > * {
-  position: relative;
-  z-index: 1;
+html body .glass-card:focus-visible {
+  outline: 2px solid #7cb5ff !important;
+  outline-offset: 3px;
 }
 
-/* Allow dropdown menu inside floating glass nav to overflow cleanly */
-html body .global-glass-nav,
+html body .site-header {
+  border-radius: 0 0 20px 20px;
+}
+
 html body .global-glass-nav.glass-card {
   overflow: visible !important;
-  border-radius: 32px !important;
-  background: linear-gradient(
-    145deg,
-    rgba(26, 42, 74, 0.62) 0%,
-    rgba(14, 24, 46, 0.54) 100%
-  ) !important;
-  border: 1px solid rgba(225, 238, 255, 0.30) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.44),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
-    0 18px 44px rgba(4, 10, 28, 0.46) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(210%) !important;
-  backdrop-filter: blur(28px) saturate(210%) !important;
+  z-index: 150;
 }
 
-html body[data-theme="day"] .global-glass-nav,
-html body[data-theme="day"] .global-glass-nav.glass-card {
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.78) 0%,
-    rgba(232, 242, 255, 0.66) 100%
-  ) !important;
-  border-color: rgba(255, 255, 255, 0.88) !important;
+html body .global-glass-nav .global-nav-item.active {
+  color: var(--text) !important;
+  background: linear-gradient(145deg, var(--glass-shine), var(--glass-tint)) !important;
+  box-shadow: inset 0 1px 1px var(--glass-rim-highlight) !important;
 }
 
-html body .global-glass-nav::before,
-html body .global-glass-nav::after {
-  border-radius: 32px !important;
+html body .global-more-menu.global-more-menu-glass {
+  display: none !important;
+  max-height: min(65dvh, 420px) !important;
 }
 
-/* Header & interactive pills in iOS Liquid Glass */
-html body .site-header {
-  background: rgba(14, 26, 48, 0.56) !important;
-  border-bottom: 1px solid rgba(220, 235, 255, 0.2) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(190%) !important;
-  backdrop-filter: blur(26px) saturate(190%) !important;
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08), 0 12px 34px rgba(4, 10, 26, 0.24) !important;
+html body .global-nav-more.open .global-more-menu {
+  display: block !important;
 }
 
-html body[data-theme="day"] .site-header {
-  background: rgba(242, 247, 255, 0.72) !important;
-  border-bottom-color: rgba(120, 145, 200, 0.2) !important;
+/* Legacy overlay decoration is redundant on surfaces with an inset rim. */
+html body :is(.glass-card, .site-header, .global-more-menu, .nav-card)::before,
+html body :is(.glass-card, .site-header, .global-more-menu, .nav-card)::after {
+  content: none !important;
 }
 
-html body .socials a,
-html body .header-cta,
-html body .round-link {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(140, 178, 255, 0.08)) !important;
-  border: 1px solid rgba(230, 242, 255, 0.28) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 22px rgba(4, 10, 26, 0.22) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
-  backdrop-filter: blur(16px) saturate(180%) !important;
+html body :is(.currency-card-head, .unit-pair-grid, .field, .footer-top, .footer-bottom) {
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 
-html body[data-theme="day"] .socials a,
-html body[data-theme="day"] .header-cta,
-html body[data-theme="day"] .round-link {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.76), rgba(225, 238, 255, 0.52)) !important;
-  border-color: rgba(255, 255, 255, 0.84) !important;
+html body :is(.currency-card-head, .unit-pair-grid, .field) {
+  border: 0 !important;
+}
+
+html body :is(.currency-card-head, .unit-pair-grid, .field)::before,
+html body :is(.currency-card-head, .unit-pair-grid, .field)::after {
+  content: none !important;
+}
+
+html body :is(.panel-heading p, .result-meta, .currency-rate, .currency-name, .field label,
+  .result-label, .status-line:not(.error, .success), .currency-card-head, .hint) {
+  color: var(--subtle) !important;
+}
+
+html body .site-footer .socials {
+  position: static !important;
+  transform: none !important;
+}
+
+html body .site-footer .socials a {
+  min-width: 0 !important;
+  animation: none !important;
+  transform: none !important;
+  opacity: 1;
+}
+
+html body .calc-keys button {
+  animation: none !important;
+  translate: none !important;
+  border-radius: 22px !important;
+  aspect-ratio: 1.3 !important;
+  min-height: 44px !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html body .calc-keys button:not(.equal) {
+  background: linear-gradient(150deg, #ffffff26, #ffffff08) !important;
+  box-shadow: inset 0 1px 0 #ffffff40, 0 5px 12px #0002 !important;
+}
+
+html body[data-theme="day"] .calc-keys button:not(.equal) {
   color: #172033 !important;
+  background: linear-gradient(150deg, #ffffffd9, #d8e5f4aa) !important;
 }
 
-/* Subtle hover lift without breaking coordinates */
-@media (hover: hover) and (pointer: fine) {
-  html body .glass-card:hover,
-  html body .resume-panel:hover,
-  html body .about-detail-strip > div:hover,
-  html body .portal-card:hover {
-    border-color: var(--ios-glass-border-hover) !important;
-    box-shadow: var(--ios-glass-shadow-hover) !important;
+html body .calc-display { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+html body :is(.game-tab, .arcade-btn) { min-height: 44px; border-radius: 999px; }
+html body .nav-card.active {
+  animation: none !important;
+  --surface-fill: rgba(92, 87, 201, .34);
+  --glass-rim: rgba(184, 170, 255, .56);
+}
+html body[data-theme="day"] .nav-card.active {
+  --surface-fill: rgba(142, 160, 242, .44);
+  --glass-rim: rgba(74, 96, 167, .31);
+}
+
+@media (max-width: 760px) {
+  html body .site-footer { padding-bottom: 24px; }
+
+  html body .site-footer .socials {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  html body .site-footer .socials a {
+    min-height: 48px;
+    justify-content: flex-start;
   }
 }
 
-html body .glass-card:active,
-html body .portal-card:active {
-  transform: scale(0.994);
+@media (max-width: 580px) {
+  html body .calc-keys button { border-radius: 15px !important; }
+  html body :is(.game-panel, .tool-panel).glass-card { border-radius: 20px !important; }
 }
-
-/* Profile photo card padding & clean framing */
-html body .about-profile-photo.glass-card {
-  padding: 10px !important;
-  border-radius: 24px !important;
-}
-html body .about-profile-photo.glass-card img {
-  border-radius: 16px !important;
-  display: block;
-}
-
-/* Contact form inputs inside liquid glass */
-html body .contact-card input,
-html body .contact-card textarea {
-  background: rgba(8, 16, 32, 0.42) !important;
-  border: 1px solid rgba(210, 228, 255, 0.22) !important;
-  border-radius: 12px !important;
-}
-
-html body[data-theme="day"] .contact-card input,
-html body[data-theme="day"] .contact-card textarea {
-  background: rgba(255, 255, 255, 0.72) !important;
-  border-color: rgba(110, 140, 200, 0.28) !important;
-  color: #172033 !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html body .ambient::before,
-  html body .ambient::after {
-    animation: none !important;
-  }
-  html body .glass-card,
-  html body .resume-panel,
-  html body .portal-card {
-    transition: none !important;
-  }
-}
-
-/* Optical glass refresh: readable surfaces, stable controls, responsive spacing. */
-:root{--ios-glass-bg:linear-gradient(155deg,#ffffff20,#b6d5ff08 55%,#9abfff15);--ios-glass-blur:blur(12px) saturate(155%);}
-html body .glass-card:not(.global-glass-nav),html body .game-panel,html body .tool-panel{border-radius:26px!important;}
-html body .game-panel,html body .tool-panel,html body .nav-card,html body .math-layout{background:var(--ios-glass-bg)!important;border:1px solid var(--ios-glass-border)!important;box-shadow:var(--ios-glass-shadow)!important;backdrop-filter:var(--ios-glass-blur);-webkit-backdrop-filter:var(--ios-glass-blur);}
-html body .calc-keys button{animation:none!important;translate:none!important;border-radius:22px!important;aspect-ratio:1.3!important;min-height:44px!important;font-variant-numeric:tabular-nums;}
-html body .calc-keys button:not(.equal){background:linear-gradient(150deg,#ffffff26,#ffffff08)!important;box-shadow:inset 0 1px 0 #ffffff40,0 5px 12px #0002!important;}
-html body[data-theme="day"] .calc-keys button:not(.equal){color:#172033!important;background:linear-gradient(150deg,#ffffffd9,#d8e5f4aa)!important;}
-html body .calc-display{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
-html body .game-tab,html body .arcade-btn{min-height:44px;border-radius:999px;}
-html body .nav-card.active{animation:none!important;}
-html body :focus-visible{outline:2px solid #82baff;outline-offset:3px;}
-html body .hero h1{letter-spacing:-.065em;text-wrap:balance;}
-@media(max-width:580px){html body .calc-keys button{border-radius:15px!important;}html body .game-panel,html body .tool-panel{border-radius:20px!important;}}
-@supports not (backdrop-filter:blur(1px)){html body .glass-card,html body .game-panel,html body .tool-panel{background:#182840!important;}html body[data-theme="day"] .glass-card,html body[data-theme="day"] .game-panel,html body[data-theme="day"] .tool-panel{background:#eef4ff!important;}}
-@media(prefers-reduced-motion:reduce){html body .glass-card:active{transform:none;}html body .game-panel,html body .tool-panel{animation:none!important;}}
