@@ -207,8 +207,7 @@
       nav.classList.add('in-header');
       header.classList.add('has-nav');
     } else {
-      var scene = document.getElementById('site-glass-scene');
-      if (nav.parentNode !== (scene || document.body)) (scene || document.body).appendChild(nav);
+      if (nav.parentNode !== document.body) document.body.appendChild(nav);
       nav.classList.remove('in-header');
       if (header) header.classList.remove('has-nav');
     }
