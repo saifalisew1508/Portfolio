@@ -11,6 +11,11 @@ html body.home-page {
   --glass-rim: rgba(220, 240, 255, .30);
   --glass-rim-highlight: rgba(242, 251, 255, .49);
   --glass-shadow: rgba(3, 10, 25, .32);
+  --glass-optical-tint: rgba(10, 22, 43, .13);
+  --glass-optical-chrome: rgba(9, 20, 39, .61);
+  --glass-optical-dock: rgba(9, 20, 39, .74);
+  --glass-lens-tint: rgba(158, 190, 255, .27);
+  --glass-lens-rim: rgba(218, 239, 255, .47);
   --muted: #becbe0;
   --subtle: #c3cee2;
   background: var(--backdrop-base) !important;
@@ -28,6 +33,11 @@ html body.home-page[data-theme="day"] {
   --glass-rim: rgba(63, 92, 143, .24);
   --glass-rim-highlight: rgba(255, 255, 255, .94);
   --glass-shadow: rgba(42, 70, 115, .17);
+  --glass-optical-tint: rgba(246, 250, 255, .24);
+  --glass-optical-chrome: rgba(241, 248, 255, .72);
+  --glass-optical-dock: rgba(241, 248, 255, .83);
+  --glass-lens-tint: rgba(133, 167, 226, .31);
+  --glass-lens-rim: rgba(255, 255, 255, .90);
   --muted: #435775;
   --subtle: #435775;
 }
@@ -50,13 +60,6 @@ html body.home-page[data-theme="day"] {
 }
 
 .site-backdrop canvas[hidden] { display: none; }
-
-.glass-filter-defs {
-  position: absolute;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
 
 html body :is(#site-glass-scene, main, .site-footer) {
   position: relative !important;
@@ -96,17 +99,28 @@ html body :is(.glass-card, .resume-panel.resume-skill-card, .about-detail-strip 
     --surface-filter: blur(18px) saturate(145%);
   }
 
-  html body .site-header,
-  html body .global-glass-nav.glass-card:not(.in-header) {
-    backdrop-filter: var(--glass-refraction,) blur(12px) saturate(150%) !important;
-  }
-
   html body .global-glass-nav.glass-card.in-header {
     --surface-fill: var(--glass-tint);
   }
 
+  html body[data-glass-optics] :is(.glass-card:not(dialog), .about-detail-strip > div, .header-cta, .socials a) {
+    --surface-fill: var(--glass-optical-tint);
+    --surface-filter: blur(2px) saturate(120%);
+  }
+
+  html body[data-glass-optics] :is(.site-header, .global-glass-nav.glass-card:not(.in-header)) {
+    --surface-fill: var(--glass-optical-chrome);
+    --surface-filter: blur(9px) saturate(135%);
+  }
+
+  html body[data-glass-optics] .global-glass-nav.glass-card:not(.in-header) {
+    --surface-fill: var(--glass-optical-dock);
+    --surface-filter: blur(14px) saturate(145%);
+  }
+
   /* Nested surfaces keep the reflections of the parent without stacking blur passes. */
-  html body .glass-card :is(.glass-card, .nav-card, .math-layout) {
+  html body .glass-card :is(.glass-card, .nav-card, .math-layout),
+  html body[data-glass-optics] .glass-card :is(.glass-card, .nav-card, .math-layout) {
     --surface-filter: none;
   }
 }
@@ -115,6 +129,9 @@ html body .glass-card:focus-visible {
   outline: 2px solid #7cb5ff !important;
   outline-offset: 3px;
 }
+
+html body[data-theme="day"] .timeline-date { color: #765817; }
+html body[data-theme="day"] .timeline-item .timeline-place { color: var(--subtle); }
 
 html body .site-header {
   border-radius: 0 0 20px 20px;
@@ -129,6 +146,42 @@ html body .global-glass-nav .global-nav-item.active {
   color: var(--text) !important;
   background: linear-gradient(145deg, var(--glass-shine), var(--glass-tint)) !important;
   box-shadow: inset 0 1px 1px var(--glass-rim-highlight) !important;
+}
+
+.global-nav-lens {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: var(--lens-width, 0);
+  height: var(--lens-height, 0);
+  transform: translate3d(var(--lens-x, 0), var(--lens-y, 0), 0);
+  border: 1px solid var(--glass-lens-rim);
+  border-radius: 999px;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 30% 0%, var(--glass-shine), transparent 70%),
+    var(--glass-lens-tint);
+  box-shadow:
+    inset 0 1px 2px var(--glass-rim-highlight),
+    inset 0 -2px 4px rgba(93, 141, 223, .20),
+    0 3px 10px var(--glass-shadow);
+  transition:
+    transform 320ms cubic-bezier(.22, .9, .32, 1.12),
+    width 280ms cubic-bezier(.22, .9, .32, 1.12);
+}
+
+html body .global-glass-nav.has-lens .global-nav-item.active {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html body .global-glass-nav.has-lens .global-nav-item.active::before {
+  content: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .global-nav-lens { transition: none; }
 }
 
 html body .global-more-menu.global-more-menu-glass {
