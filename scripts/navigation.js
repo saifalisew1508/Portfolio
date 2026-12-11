@@ -42,6 +42,7 @@
   }
 
   nav.innerHTML =
+    '<span class="global-nav-lens" aria-hidden="true"></span>' +
     renderLinks('desktop-nav-links') +
     renderLinks('mobile-nav-links') +
     '<div class="global-nav-more">' +
@@ -65,6 +66,8 @@
 
   (document.getElementById('site-glass-scene') || document.body).appendChild(nav);
 
+  var lens = nav.querySelector('.global-nav-lens');
+  var items = Array.from(nav.querySelectorAll('.global-nav-item'));
   var more = nav.querySelector('.global-nav-more');
   var toggle = nav.querySelector('.global-more-toggle');
   var menu = nav.querySelector('.global-more-menu');
@@ -78,16 +81,32 @@
     return h === 'about' || h === 'resume' || h === 'projects' || h === 'contact' ? h : 'home';
   }
 
-  var activeKey = currentKey();
+  var activeKey;
+
+  function alignLens() {
+    var active = items.find(function (item) {
+      return item.dataset.nav === activeKey && item.getClientRects().length;
+    });
+    if (!active) return;
+    var itemBox = active.getBoundingClientRect();
+    var navBox = nav.getBoundingClientRect();
+    lens.style.setProperty('--lens-x', (itemBox.left - navBox.left - nav.clientLeft) + 'px');
+    lens.style.setProperty('--lens-y', (itemBox.top - navBox.top - nav.clientTop) + 'px');
+    lens.style.setProperty('--lens-width', itemBox.width + 'px');
+    lens.style.setProperty('--lens-height', itemBox.height + 'px');
+    nav.classList.add('has-lens');
+  }
 
   function setActive(key) {
+    if (activeKey === key) return;
     activeKey = key;
-    nav.querySelectorAll('.global-nav-item').forEach(function (a) {
-      var active = a.dataset.nav === key;
-      a.classList.toggle('active', active);
-      if (active) a.setAttribute('aria-current', 'page');
-      else a.removeAttribute('aria-current');
+    items.forEach(function (item) {
+      var active = item.dataset.nav === key;
+      item.classList.toggle('active', active);
+      if (active) item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
     });
+    alignLens();
   }
 
   function closeMenu() {
@@ -195,7 +214,7 @@
     }
   } catch (e) {}
 
-  setActive(activeKey);
+  setActive(currentKey());
   refreshThemeOptions();
 
   var header = document.querySelector('.site-header');
@@ -212,8 +231,12 @@
       if (header) header.classList.remove('has-nav');
     }
     closeMenu();
+    alignLens();
   }
   place();
+  var navSize = new ResizeObserver(alignLens);
+  navSize.observe(nav);
+  items.forEach(function (item) { navSize.observe(item); });
   if (desktopQuery.addEventListener) desktopQuery.addEventListener('change', place);
   else desktopQuery.addListener(place);
 

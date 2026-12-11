@@ -1,3 +1,5 @@
+import { createGlassOptics } from './glass-optics.js';
+
 (() => {
   'use strict';
 
@@ -83,26 +85,36 @@
     });
     if (!gl) return;
 
-    const program = gl.createProgram();
-    function attachShader(type, source) {
-      const shader = gl.createShader(type);
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      gl.attachShader(program, shader);
-      gl.deleteShader(shader);
+    const vertex = 'attribute vec2 position; void main() { gl_Position = vec4(position, 0.0, 1.0); }';
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    function createProgram(fragment) {
+      const linked = gl.createProgram();
+      for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(linked, shader);
+        gl.deleteShader(shader);
+      }
+      gl.linkProgram(linked);
+      if (gl.getProgramParameter(linked, gl.LINK_STATUS)) return linked;
+      gl.deleteProgram(linked);
+      return null;
     }
 
-    attachShader(gl.VERTEX_SHADER, 'attribute vec2 position; void main() { gl_Position = vec4(position, 0.0, 1.0); }');
-    attachShader(gl.FRAGMENT_SHADER, aurora);
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+    function useProgram(program) {
+      gl.useProgram(program);
+      const position = gl.getAttribLocation(program, 'position');
+      gl.enableVertexAttribArray(position);
+      gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+    }
 
-    gl.useProgram(program);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const position = gl.getAttribLocation(program, 'position');
-    gl.enableVertexAttribArray(position);
-    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+    const program = createProgram(aurora);
+    if (!program) return;
+    const optics = createGlassOptics(gl, createProgram, useProgram);
+    let opticsReady = false;
 
     const resolution = gl.getUniformLocation(program, 'resolution');
     const time = gl.getUniformLocation(program, 'time');
@@ -114,8 +126,15 @@
     let lastFrame = 0;
     let elapsed = 0;
     let theme;
+    let viewportWidth = 1;
+    let viewportHeight = 1;
+    let sceneDirty = true;
+    let geometryDirty = true;
 
-    function draw() {
+    function drawScene() {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, opticsReady ? optics.target : null);
+      useProgram(program);
+      gl.uniform2f(resolution, canvas.width, canvas.height);
       const nextTheme = document.body.dataset.theme === 'day' ? 'day' : 'night';
       if (theme !== nextTheme) {
         theme = nextTheme;
@@ -130,74 +149,81 @@
     }
 
     function frame(now) {
-      // The original aurora drifts slowly. Limit redraws to 30fps.
-      if (!lastFrame || now - lastFrame >= 32) {
+      frameId = 0;
+      if (!motion.matches && now - lastFrame >= 33) {
         if (lastFrame) elapsed += now - lastFrame;
         lastFrame = now;
-        draw();
+        sceneDirty = true;
       }
-      frameId = requestAnimationFrame(frame);
+
+      if (sceneDirty) drawScene();
+      if (opticsReady && (sceneDirty || geometryDirty)) {
+        optics.paint(canvas.width, canvas.height, viewportWidth, viewportHeight);
+      }
+      sceneDirty = false;
+      geometryDirty = false;
+      if (!motion.matches) schedule();
+    }
+
+    function schedule() {
+      if (!frameId && !document.hidden && !gl.isContextLost()) {
+        frameId = requestAnimationFrame(frame);
+      }
     }
 
     function stop() {
       cancelAnimationFrame(frameId);
+      frameId = 0;
       lastFrame = 0;
     }
 
     function updatePlayback() {
       stop();
-      draw();
-      if (!document.hidden && !motion.matches) frameId = requestAnimationFrame(frame);
+      sceneDirty = true;
+      schedule();
+    }
+
+    function updateGeometry() {
+      geometryDirty = true;
+      schedule();
     }
 
     function resize() {
-      const width = backdrop.clientWidth;
-      const height = backdrop.clientHeight;
-      const scale = Math.min(0.9, Math.sqrt(540000 / (width * height)));
-      canvas.width = Math.max(1, Math.round(width * scale));
-      canvas.height = Math.max(1, Math.round(height * scale));
+      if (gl.isContextLost()) return;
+      viewportWidth = Math.max(1, backdrop.clientWidth);
+      viewportHeight = Math.max(1, backdrop.clientHeight);
+      const scale = Math.min(0.9, Math.sqrt(460000 / (viewportWidth * viewportHeight)));
+      canvas.width = Math.max(1, Math.round(viewportWidth * scale));
+      canvas.height = Math.max(1, Math.round(viewportHeight * scale));
       gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.uniform2f(resolution, canvas.width, canvas.height);
-      draw();
+      opticsReady = optics?.resize(canvas.width, canvas.height) ?? false;
+      document.body.toggleAttribute('data-glass-optics', opticsReady);
+      sceneDirty = true;
+      schedule();
     }
 
     canvas.addEventListener('webglcontextlost', () => {
       stop();
+      document.body.removeAttribute('data-glass-optics');
       canvas.hidden = true;
     });
 
-    function resume() {
-      if (!gl.isContextLost()) updatePlayback();
-    }
-
     backdrop.appendChild(canvas);
     resize();
-    new ResizeObserver(() => {
-      if (!gl.isContextLost()) resize();
-    }).observe(backdrop);
+    new ResizeObserver(resize).observe(backdrop);
+    if (optics) {
+      const geometry = new ResizeObserver(updateGeometry);
+      optics.panes.forEach(pane => geometry.observe(pane));
+      window.addEventListener('scroll', updateGeometry, { passive: true });
+    }
     new MutationObserver(() => {
-      if (!gl.isContextLost()) draw();
+      sceneDirty = true;
+      schedule();
     }).observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });
-    motion.addEventListener('change', resume);
-    document.addEventListener('visibilitychange', resume);
+    motion.addEventListener('change', updatePlayback);
+    document.addEventListener('visibilitychange', updatePlayback);
     window.addEventListener('pagehide', stop);
-    window.addEventListener('pageshow', resume);
-    resume();
-  }
-
-  function initRefraction() {
-    if (!CSS.supports('backdrop-filter', 'url("#glass-refraction") blur(2px)')) return;
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.classList.add('glass-filter-defs');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.innerHTML = `<defs>
-      <filter id="glass-refraction" x="-10%" y="-20%" width="120%" height="140%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency=".012 .027" numOctaves="1" seed="8" result="surface"/>
-        <feDisplacementMap in="SourceGraphic" in2="surface" scale="13" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
-    </defs>`;
-    document.body.appendChild(svg);
-    document.body.style.setProperty('--glass-refraction', 'url("#glass-refraction")');
+    window.addEventListener('pageshow', updatePlayback);
   }
 
   function initHighlight() {
@@ -218,7 +244,9 @@
     }, { passive: true });
   }
 
-  initAurora();
-  initRefraction();
-  initHighlight();
+  // The dock is generated by navigation.js, after the HTML has been parsed.
+  document.addEventListener('DOMContentLoaded', () => {
+    initAurora();
+    initHighlight();
+  }, { once: true });
 })();
