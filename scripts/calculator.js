@@ -29,7 +29,7 @@ var scientificKeys=[
  ['e','e','utility'],['00','00'],['0','0'],['.','.'],['=','equal','equal']
 ];
 function render(){display.textContent=expr||'0'}
-function insertToken(token){if(fresh&&/^[0-9.]$/.test(token))expr='';fresh=false;expr+=token;render()}
+function insertToken(token){if(fresh&&/^(?:[0-9.]|00|pi|e)$/.test(token))expr='';fresh=false;expr+=token;render()}
 function formatResult(value){return String(Number(value.toPrecision(12)))}
 function factorial(n){if(n<0||!Number.isInteger(n)||n>170)throw Error('Factorial needs a whole number from 0 to 170');var out=1;for(var j=2;j<=n;j++)out*=j;return out}
 function tokenize(source){
@@ -44,7 +44,7 @@ function tokenize(source){
  return tokens
 }
 function evaluate(source){
- var t=tokenize(source),i=0;
+ if(source.length>512)throw Error('Expression is too long');var t=tokenize(source),i=0;
  function peek(){return t[i]}
  function take(value){if(peek()&&peek().value===value){i++;return true}return false}
  function primary(){
@@ -62,7 +62,7 @@ function evaluate(source){
    var angle=angleMode==='deg'?Math.PI/180:1,result;
    if(name==='sin')result=Math.sin(arg*angle);
    else if(name==='cos')result=Math.cos(arg*angle);
-   else if(name==='tan')result=Math.tan(arg*angle);
+   else if(name==='tan'){if(Math.abs(Math.cos(arg*angle))<1e-12)throw Error('Tangent is undefined at this angle');result=Math.tan(arg*angle);}
    else if(name==='asin')result=Math.asin(arg)/angle;
    else if(name==='acos')result=Math.acos(arg)/angle;
    else if(name==='atan')result=Math.atan(arg)/angle;
@@ -101,7 +101,7 @@ function act(key){
  if(key==='sign'){if(expr)expr='-('+expr+')';render();fresh=false;return}
  if(['sin','cos','tan','log','ln','sqrt'].includes(key)){
   var fn=(inverseMode&&['sin','cos','tan'].includes(key))?'a'+key:key;
-  expr+=fn+'(';fresh=false;render();return
+  if(fresh)expr='';expr+=fn+'(';fresh=false;render();return
  }
  if(key==='pi'||key==='e'){insertToken(key);return}
  if(key==='00'){insertToken('00');return}
@@ -114,7 +114,7 @@ function act(key){
 document.querySelectorAll('[data-calc-mode]').forEach(function(button){button.addEventListener('click',function(){setCalcMode(button.dataset.calcMode)})});
 setCalcMode('basic');render();
 document.addEventListener('keydown',function(e){
- if(!$('math').classList.contains('active')||e.target.matches('input,select,textarea'))return;
+ if(!$('math').classList.contains('active')||e.target.matches('input,select,textarea,[contenteditable=true]')||e.ctrlKey||e.metaKey||e.altKey)return;
  if(/^[0-9.+\-*/()%^]$/.test(e.key)){e.preventDefault();act(e.key)}
  else if(e.key==='Enter'||e.key==='='){e.preventDefault();act('equal')}
  else if(e.key==='Backspace'){e.preventDefault();act('back')}
