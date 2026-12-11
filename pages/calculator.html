@@ -1,17 +1,15 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#080b16"><meta name="description" content="Premium liquid glass math calculator, currency converter, unit converter and clinical laboratory calculator.">
 <title>Calculator Studio | Saif Ali</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles/style.css"><link rel="stylesheet" href="/styles/liquid-glass.css"><link rel="stylesheet" href="/styles/nav.css"><link rel="stylesheet" href="/styles/layout-repair.css">
+<link rel="stylesheet" href="/styles/style.css"><link rel="stylesheet" href="/styles/nav.css"><link rel="stylesheet" href="/styles/layout-repair.css">
 <style>
 :root{--glass-bg:rgba(20,27,49,.54);--glass-edge:rgba(192,204,255,.19);--glass-highlight:rgba(255,255,255,.11);--violet:#8b75ff;--electric:#5b9dff;--soft:#aeb9d5}
-body{min-height:100vh;background:radial-gradient(ellipse at 12% 12%,rgba(84,61,194,.25),transparent 34%),radial-gradient(ellipse at 88% 28%,rgba(31,104,191,.2),transparent 34%),linear-gradient(145deg,#080b16 0%,#0a1020 48%,#090b17 100%);overflow-x:hidden}
-body:before,body:after{content:"";position:fixed;pointer-events:none;z-index:-1;border-radius:50%;filter:blur(70px);opacity:.3}
-body:before{width:280px;height:280px;background:#4937b7;top:28%;left:-120px}body:after{width:360px;height:360px;background:#164d94;right:-170px;bottom:4%}
+body{min-height:100vh;overflow-x:hidden}
 .tool-wrap{width:min(1180px,92vw);margin:38px auto 150px;position:relative;z-index:1}.tool-hero{padding:22px 0 18px}.tool-kicker{font:10px var(--mono);letter-spacing:2px;color:#9f9bff}.tool-hero h1{font-size:clamp(40px,7vw,76px);letter-spacing:-.075em;line-height:1.02;margin:12px 0}.tool-hero h1 span{background:linear-gradient(100deg,#fff 10%,#b8aaff 55%,#6fc9ff);background-clip:text;color:transparent}.tool-hero p{max-width:670px;color:#9da9c4;line-height:1.8;font-size:14px}
 .glass,.glass-card{position:relative;isolation:isolate;background:linear-gradient(145deg,rgba(34,43,73,.62),rgba(13,19,37,.63));border:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-highlight),inset 0 -1px 0 rgba(255,255,255,.025),0 24px 70px rgba(0,0,0,.25);backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%)}
 .glass:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.10),transparent 25%,transparent 72%,rgba(126,145,255,.06));opacity:.75;z-index:-1}
@@ -106,19 +104,6 @@ body:before{width:280px;height:280px;background:#4937b7;top:28%;left:-120px}body
 .unit-picker-trigger span{color:#a99aff;font-size:19px;flex:none}
 .unit-swap-round{width:42px;height:42px;border:1px solid rgba(166,151,255,.38);border-radius:50%;background:linear-gradient(145deg,#6254c866,#3477c866);color:#fff;font-size:22px;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff30,0 0 17px #7666ff20}
 .number-base-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
-.unit-picker-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.62);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
-.unit-picker-sheet{width:min(760px,100%);max-height:min(88svh,900px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(190,203,255,.13);border-bottom:0;border-radius:28px 28px 0 0;background:#1e1e1f;box-shadow:0 -18px 65px #0008;padding-bottom:env(safe-area-inset-bottom)}
-.unit-picker-header{height:72px;flex:none;display:grid;grid-template-columns:88px 1fr 88px;align-items:center;padding:0 18px;border-bottom:1px solid #ffffff08}
-.unit-picker-header h3{margin:0;text-align:center;font-size:17px;font-weight:600;color:#f4f4f4}
-.unit-picker-header button{min-width:66px;min-height:52px;padding:10px 14px;border:1px solid rgba(190,200,230,.3);border-radius:999px;background:rgba(255,255,255,.09);color:#f2f3fa;font-size:16px;text-align:center;cursor:pointer;box-shadow:inset 0 1px rgba(255,255,255,.18)}
-.unit-picker-search-wrap{padding:12px 18px 5px;flex:none}
-.unit-picker-search-wrap input{width:100%;height:42px;border:1px solid #ffffff16;border-radius:12px;padding:0 13px;background:#29292b;color:#fff;outline:none}
-.unit-picker-search-wrap input::placeholder{color:#8d8d91}
-.unit-picker-list{overflow:auto;overscroll-behavior:contain;padding:0 18px 18px}
-.unit-picker-group{padding:18px 8px 9px;color:#85858a;font-size:11px}
-.unit-picker-option{width:100%;min-height:54px;display:flex;align-items:center;padding:12px 8px;border:0;border-bottom:1px solid rgba(255,255,255,.11);background:transparent;color:#eee;text-align:left;font-size:14px;cursor:pointer}
-.unit-picker-option:hover,.unit-picker-option:focus-visible{background:#ffffff0b}
-.unit-picker-option.selected{color:#ffad64}
 .lab-mode-pills{margin:0 0 20px}
 .lab-mode-pills .category-pill{min-height:42px;padding:10px 17px;border-radius:24px}
 .lab-fields{margin-bottom:16px}
@@ -131,11 +116,6 @@ body:before{width:280px;height:280px;background:#4937b7;top:28%;left:-120px}body
  .unit-pair-grid{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:6px}
  .unit-picker-trigger{min-height:50px;padding:10px 8px;font-size:10px}
  .unit-swap-round{width:34px;height:34px;font-size:18px}
- .unit-picker-sheet{max-height:90svh;border-radius:24px 24px 0 0}
- .unit-picker-header{height:64px;padding:0 13px;grid-template-columns:70px 1fr 70px}
- .unit-picker-header h3{font-size:15px}
- .unit-picker-list{padding:0 14px 16px}
- .unit-picker-option{min-height:49px;font-size:13px}
  .lab-mode-pills{display:grid;grid-template-columns:1fr 1fr}
  .lab-mode-pills .category-pill{padding:10px 7px;font-size:10px}
 }
@@ -164,32 +144,16 @@ body:before{width:280px;height:280px;background:#4937b7;top:28%;left:-120px}body
 }
 
 
-/* Compact, bounded unit picker on phones and desktop */
+/* Compact unit category tiles */
 .unit-category-grid{gap:7px;margin-bottom:14px}
 .unit-category-grid .category-pill{height:58px;min-height:58px;padding:6px 4px;gap:3px;font-size:9px}
 .unit-category-grid .category-pill svg{width:18px;height:18px}
-.unit-picker-overlay{align-items:flex-end;padding:12px}
-.unit-picker-sheet{width:min(620px,100%);max-height:min(64dvh,560px);border-radius:24px; border:1px solid rgba(190,203,255,.2);padding-bottom:max(8px,env(safe-area-inset-bottom))}
-.unit-picker-header{height:54px;grid-template-columns:40px 1fr 40px;padding:0 12px}
-.unit-picker-header h3{font-size:15px}
-.unit-picker-header .unit-picker-close{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;text-align:center;background:#ffffff0b;color:#f1f3ff;font-size:17px}
-.unit-picker-search-wrap{padding:8px 14px 5px}
-.unit-picker-search-wrap input{height:40px}
-.unit-picker-list{padding:0 14px 12px}
-.unit-picker-group{padding:10px 7px 5px}
-.unit-picker-option{min-height:40px;padding:8px 7px;font-size:13px}
 .tool-header .local-clock{display:flex;min-width:72px}
 .tool-header .local-clock span{font-size:12px}
 .tool-header .local-clock small{font-size:7px}
-@media(min-width:700px){
- .unit-picker-overlay{align-items:center}
- .unit-picker-sheet{max-height:min(72vh,620px)}
-}
 @media(max-width:580px){
  .unit-category-grid .category-pill{height:54px;min-height:54px;padding:5px 2px;font-size:8px}
  .unit-category-grid .category-pill svg{width:17px;height:17px}
- .unit-picker-sheet{max-height:min(62dvh,500px);border-radius:22px}
- .unit-picker-option{min-height:38px;font-size:12px}
  .tool-header{gap:7px;padding-left:5vw;padding-right:5vw}
  .tool-header .wordmark{font-size:24px}
  .tool-header .local-clock{min-width:66px}
@@ -202,18 +166,8 @@ body:before{width:280px;height:280px;background:#4937b7;top:28%;left:-120px}body
 .unit-category-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:16px}
 .unit-category-grid .category-pill{height:62px;min-height:62px;padding:6px 5px;gap:4px;border-radius:14px;font-size:9px;line-height:1.15}
 .unit-category-grid .category-pill svg{width:18px;height:18px}
-.unit-picker-overlay{align-items:flex-end;padding:12px}
-.unit-picker-sheet{width:min(560px,calc(100vw - 24px));max-height:min(56dvh,500px);min-height:0;border-radius:22px;border:1px solid rgba(190,203,255,.22);padding-bottom:max(8px,env(safe-area-inset-bottom))}
-.unit-picker-header{height:52px;min-height:52px;grid-template-columns:38px 1fr 38px;padding:0 12px;flex:none}
-.unit-picker-header .unit-picker-close{width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.12);border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:16px;cursor:pointer}
-.unit-picker-search-wrap{padding:8px 12px 5px;flex:none}
-.unit-picker-search-wrap input{height:38px}
-.unit-picker-list{min-height:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:0 12px 10px}
-.unit-picker-group{padding:8px 7px 4px}
-.unit-picker-option{min-height:36px;padding:7px;font-size:12px}
-@media(max-width:760px){.unit-category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.unit-category-grid .category-pill{height:49px;min-height:49px;padding:5px 3px;font-size:8px;gap:3px}.unit-category-grid .category-pill svg{width:16px;height:16px}.unit-picker-overlay{align-items:flex-end;padding:8px}.unit-picker-sheet{width:100%;max-height:min(48dvh,410px);border-radius:20px}.unit-picker-header{height:48px;min-height:48px}.unit-picker-search-wrap{padding:7px 10px 4px}.unit-picker-search-wrap input{height:36px}.unit-picker-option{min-height:34px;font-size:12px}}
-@media(max-width:380px){.unit-category-grid{gap:5px}.unit-category-grid .category-pill{height:46px;min-height:46px;font-size:7.5px}.unit-category-grid .category-pill svg{width:15px;height:15px}.unit-picker-sheet{max-height:min(46dvh,370px)}}
-@media(min-width:761px){.unit-picker-overlay{align-items:center}.unit-picker-sheet{max-height:min(64vh,560px)}}
+@media(max-width:760px){.unit-category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.unit-category-grid .category-pill{height:49px;min-height:49px;padding:5px 3px;font-size:8px;gap:3px}.unit-category-grid .category-pill svg{width:16px;height:16px}}
+@media(max-width:380px){.unit-category-grid{gap:5px}.unit-category-grid .category-pill{height:46px;min-height:46px;font-size:7.5px}.unit-category-grid .category-pill svg{width:15px;height:15px}}
 .tool-header .local-clock{display:flex!important;flex:0 0 auto}
 @media(max-width:760px){.tool-wrap{width:min(94vw,760px);margin:24px auto 120px}.tool-header{gap:8px}.tool-header .local-clock{min-width:72px;margin-left:auto;margin-right:clamp(4px,2vw,14px)}.tool-header .local-clock small{font-size:7px}.tool-header .header-cta{flex:0 0 auto}}
 
@@ -237,16 +191,9 @@ body:before{width:280px;height:280px;background:#4937b7;top:28%;left:-120px}body
 body[data-theme="day"] .glass-navigation{background:rgba(255,255,255,.52);border-color:rgba(85,108,165,.2)}
 body[data-theme="day"] .glass-navigation .nav-card{color:#425371}
 body[data-theme="day"] .glass-navigation .nav-card.active{background:linear-gradient(120deg,rgba(112,116,229,.2),rgba(78,153,211,.16));color:#263653;border-color:rgba(101,120,205,.32)}
-/* Keep the unit selector as a floating card, not a full-screen dimmer. */
-.unit-picker-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center;padding:0 14px calc(104px + env(safe-area-inset-bottom));background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}
-.unit-picker-sheet{width:min(620px,100%);max-height:min(58svh,560px);border:1px solid rgba(190,203,255,.18);border-radius:24px;background:#1e1e1f;box-shadow:0 18px 55px #0009;padding-bottom:8px;pointer-events:auto}
-.unit-picker-header{height:62px;grid-template-columns:52px 1fr 52px;padding:0 12px}
-.unit-picker-header button{width:38px;height:38px;display:grid;place-items:center;border:1px solid #ffffff22;border-radius:50%;background:#ffffff0b;color:#f4f4f4;text-align:center;font-size:18px}
-.unit-picker-list{min-height:0;overscroll-behavior:contain}
-#lab-picker-overlay .unit-picker-sheet{max-height:min(48svh,460px)}
 @media(min-width:761px){
  .tool-wrap{margin-top:26px}
- .glass-navigation{justify-content:flex-start;gap:5px}
+ .glass-navigation{width:fit-content;max-width:100%;justify-content:flex-start;gap:5px}
  .glass-navigation .nav-card{flex:0 1 auto;padding:11px 15px}
  .math-layout{max-width:520px;padding:16px 14px 12px}
  .calc-keys{grid-template-columns:repeat(4,minmax(0,70px));justify-content:center;gap:9px}
@@ -261,9 +208,6 @@ body[data-theme="day"] .glass-navigation .nav-card.active{background:linear-grad
  .glass-navigation .nav-card{min-height:90px;flex:initial;padding:12px 5px;border-radius:18px;display:flex;flex-direction:column;gap:7px;white-space:normal}
  .glass-navigation .nav-card svg{width:25px;height:25px}
  .glass-navigation .nav-card span{font-size:9px}
- .unit-picker-overlay{align-items:flex-end;padding-bottom:calc(105px + env(safe-area-inset-bottom))}
- .unit-picker-sheet{max-height:56svh;border-radius:23px}
- .unit-picker-header{height:58px}
 }
 @media(max-width:580px){.math-layout{max-width:100%}.calc-keys{grid-template-columns:repeat(4,minmax(0,1fr))}.calc-keys.scientific{grid-template-columns:repeat(5,minmax(0,1fr))}.calc-keys button{max-width:none}}
 /* Reusable on-screen number pad for every numeric converter and lab field. */
@@ -296,6 +240,7 @@ body[data-theme="day"] .virtual-keypad-grid .vk-done{background:linear-gradient(
 .calc-mode:active,.category-pill:active,.glass-navigation .nav-card:active{transform:scale(.94)!important}
 @media(prefers-reduced-motion:reduce){.calc-mode,.category-pill,.glass-navigation .nav-card{transition:none!important}.calc-mode.active,.category-pill.active,.glass-navigation .nav-card.active{animation:none!important}}
 .lab-concentration-switch{display:flex;gap:8px;margin:0 0 16px;padding:5px;width:max-content;max-width:100%;border:1px solid rgba(174,190,245,.18);border-radius:999px;background:rgba(9,16,34,.42);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}.lab-concentration-switch .category-pill{min-height:34px;padding:8px 14px;border-radius:999px;font-size:10px;white-space:nowrap}.lab-concentration-switch .category-pill.active{background:linear-gradient(120deg,rgba(112,91,224,.58),rgba(55,122,190,.48));border-color:rgba(174,165,255,.55);box-shadow:inset 0 1px 0 #ffffff30,0 5px 18px #5c65d52b}@media(max-width:420px){.lab-concentration-switch{width:100%}.lab-concentration-switch .category-pill{flex:1;padding:8px 7px;font-size:9px}}
+
 </style>
 
 <style>
@@ -312,16 +257,21 @@ body[data-theme="day"] .virtual-keypad-grid .vk-done{background:linear-gradient(
 @media(prefers-reduced-motion:reduce){.calc-keys button.is-pressed,.nav-card.is-pressed{transition:none!important;}}
 
 /* Calculator inherits the shared Auto / Day / Night theme instead of staying permanently dark. */
-body[data-theme="day"]{--glass-bg:rgba(255,255,255,.62);--glass-edge:rgba(85,108,165,.2);--glass-highlight:rgba(255,255,255,.86);--soft:#52617a;background:radial-gradient(ellipse at 12% 12%,rgba(124,139,238,.16),transparent 34%),radial-gradient(ellipse at 88% 28%,rgba(85,160,218,.15),transparent 34%),linear-gradient(145deg,#edf2fb 0%,#e3ebf9 48%,#f3f6fc 100%)!important;color:#172033;}
-body[data-theme="day"]:before{background:#8d9ce8;opacity:.14}body[data-theme="day"]:after{background:#78b7db;opacity:.16}
+body[data-theme="day"]{--glass-bg:rgba(255,255,255,.62);--glass-edge:rgba(85,108,165,.2);--glass-highlight:rgba(255,255,255,.86);--soft:#52617a}
 body[data-theme="day"] .tool-kicker{color:#6474c5}body[data-theme="day"] .tool-hero h1 span{background:linear-gradient(100deg,#24385f 10%,#6975c9 55%,#398db8);background-clip:text;color:transparent}body[data-theme="day"] .tool-hero p{color:#5c6c87}
 body[data-theme="day"] .glass,body[data-theme="day"] .glass-card,body[data-theme="day"] .tool-panel,body[data-theme="day"] .currency-card,body[data-theme="day"] .unit-convert-card,body[data-theme="day"] .lab-calculations,body[data-theme="day"] .unit-picker-sheet,body[data-theme="day"] .bottom-glass-nav{background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(220,231,249,.66))!important;border-color:rgba(83,106,164,.2)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 18px 48px rgba(55,76,125,.12)!important;color:#1c2a45;}
 body[data-theme="day"] .glass:before{background:linear-gradient(125deg,rgba(255,255,255,.72),transparent 35%,transparent 72%,rgba(105,125,220,.08))}
 body[data-theme="day"] .nav-card{color:#344665}body[data-theme="day"] .nav-card svg{stroke:#6679c9}body[data-theme="day"] .nav-card.active{background:linear-gradient(120deg,rgba(112,116,229,.18),rgba(78,153,211,.14));border-color:rgba(101,120,205,.32)}
 body[data-theme="day"] .panel-heading h2,body[data-theme="day"] .field label,body[data-theme="day"] .result-value,body[data-theme="day"] .currency-code,body[data-theme="day"] .currency-name,body[data-theme="day"] .category-pill,body[data-theme="day"] .calc-expression{color:#263653}
 body[data-theme="day"] .panel-heading p,body[data-theme="day"] .panel-tag,body[data-theme="day"] .status-line,body[data-theme="day"] .result-label,body[data-theme="day"] .result-meta,body[data-theme="day"] .calc-hint,body[data-theme="day"] .currency-rate,body[data-theme="day"] .lab-calc-disclaimer,body[data-theme="day"] .lab-calc-sources{color:#65748f}
-body[data-theme="day"] .glass-input,body[data-theme="day"] .glass-select,body[data-theme="day"] .currency-amount,body[data-theme="day"] .unit-picker-search-wrap input{background:rgba(255,255,255,.78);border-color:rgba(86,108,164,.22);color:#1b2b49}
-body[data-theme="day"] .glass-input::placeholder,body[data-theme="day"] .unit-picker-search-wrap input::placeholder{color:#8491a8}
+body[data-theme="day"] .glass-input,body[data-theme="day"] .glass-select,body[data-theme="day"] .currency-amount{background:rgba(255,255,255,.78);border-color:rgba(86,108,164,.22);color:#1b2b49}
+body[data-theme="day"] .glass-input::placeholder{color:#8491a8}
+html body[data-theme="day"] .calc-mode { color: #425575; }
+html body[data-theme="day"] .calc-mode.active {
+  background: rgba(142, 160, 242, .44) !important;
+  border-color: rgba(74, 96, 167, .31) !important;
+  color: #1f3457;
+}
 body[data-theme="day"] .calc-display{background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(218,230,248,.7));border-color:rgba(84,108,166,.2);color:#1b2b49}
 body[data-theme="day"] .calc-keys button{background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(218,229,247,.82));border-color:rgba(89,111,166,.22);color:#263653;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 5px 13px rgba(59,78,124,.1)}
 body[data-theme="day"] .calc-keys button.op,body[data-theme="day"] .calc-keys button.utility{color:#5268bd;background:linear-gradient(145deg,rgba(225,231,255,.95),rgba(202,216,247,.84))}
@@ -329,8 +279,69 @@ body[data-theme="day"] .calc-keys button.equal,body[data-theme="day"] .glass-but
 body[data-theme="day"] .category-pill{background:rgba(255,255,255,.65);border-color:rgba(89,111,166,.18)}body[data-theme="day"] .category-pill.active{background:rgba(111,126,222,.18);border-color:rgba(99,117,204,.32)}
 body[data-theme="day"] .bottom-glass-nav a,body[data-theme="day"] .bottom-glass-nav button{color:#52617a}body[data-theme="day"] .bottom-glass-nav .active{color:#263653;background:rgba(111,126,222,.17)}
 body[data-theme="day"] .lab-calc-sources a{color:#5369bb}
+
+html:has(.unit-picker-sheet[open]) { overflow: hidden; }
+html body .unit-picker-sheet {
+  position: fixed;
+  inset: 0;
+  width: min(560px, calc(100% - 24px));
+  max-height: min(72dvh, 560px);
+  margin: auto;
+  padding: 0 0 8px;
+  border-radius: 24px;
+  color: var(--text);
+  overflow: hidden;
+}
+.unit-picker-sheet:not([open]) { display: none; }
+.unit-picker-sheet[open] { display: flex; flex-direction: column; }
+.unit-picker-sheet::backdrop { background: rgba(4, 12, 26, .50); }
+.unit-picker-header {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  flex: none;
+  padding: 8px 14px;
+}
+.unit-picker-header h3 { margin: 0; text-align: center; font-size: 16px; }
+.unit-picker-header .unit-picker-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--glass-rim);
+  border-radius: 50%;
+  background: var(--glass-tint);
+  color: inherit;
+  cursor: pointer;
+}
+.unit-picker-search-wrap { flex: none; padding: 4px 14px 8px; }
+.unit-picker-search-wrap input { font-size: 16px; }
+.unit-picker-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 14px; }
+.unit-picker-group { padding: 10px 8px 5px; color: var(--subtle); font-size: 12px; }
+.unit-picker-option {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border: 0;
+  border-bottom: 1px solid var(--glass-rim);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.unit-picker-option:is(:hover, :focus-visible, .selected) { background: var(--glass-tint); }
+.unit-picker-option.selected { font-weight: 800; }
+.unit-picker-list .unit-picker-option { backdrop-filter: none; -webkit-backdrop-filter: none; }
+@media (max-width: 760px) {
+  html body .unit-picker-sheet {
+    inset: auto 0 max(12px, env(safe-area-inset-bottom));
+  }
+}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/webgl-fluid@0.4" defer></script><script src="/scripts/liquid-glass-init.js" defer></script></head>
+<link rel="stylesheet" href="/styles/liquid-glass.css">
+<script src="/scripts/liquid-glass-init.js" defer></script></head>
 <body>
 <script>
 (function(){
@@ -343,7 +354,7 @@ body[data-theme="day"] .lab-calc-sources a{color:#5369bb}
  window.addEventListener('storage',function(e){if(e.key===key){mode=e.newValue||'auto';apply()}});
 })();
 </script>
-<div class="ambient" aria-hidden="true"></div><canvas id="fog-canvas" aria-hidden="true"></canvas>
+<div class="site-backdrop" aria-hidden="true"></div>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden">
 <symbol id="i-math" viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="3"/><path d="M8 6.5h8M8 11h2m4 0h2M8 15h2m4 0h2M8 18.5h2m4 0h2"/></symbol>
 <symbol id="i-currency" viewBox="0 0 24 24"><ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v4c0 1.7 2.7 3 6 3 1.3 0 2.5-.2 3.5-.6M3 11v4c0 1.7 2.7 3 6 3 1.1 0 2.1-.2 3-.5"/><ellipse cx="16" cy="15" rx="5" ry="2.5"/><path d="M11 15v3.5c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V15"/></symbol>
@@ -399,9 +410,9 @@ body[data-theme="day"] .lab-calc-sources a{color:#5369bb}
 <div class="currency-topline"><span class="live-dot" id="currency-live-dot"></span><span id="currency-live-label">RATE STATUS · NOT LOADED</span></div>
 <div class="field currency-amount"><label for="currency-amount">AMOUNT TO CONVERT</label><input class="glass-input" id="currency-amount" type="number" min="0" step="any" value="1" data-virtual-keyboard="true" inputmode="none"></div>
 <div class="currency-pair">
-<div class="currency-card glass-card"><div class="currency-card-head"><span>FROM</span><span>YOU HAVE</span></div><div class="currency-identity"><img class="currency-flag" id="currency-from-flag" src="https://flagcdn.com/w40/us.png" alt="United States flag"><span class="currency-flag-fallback hidden" id="currency-from-fallback" aria-hidden="true">¤</span><div><div class="currency-code" id="currency-from-code">USD</div><div class="currency-name" id="currency-from-name">US Dollar</div></div></div><select class="glass-select" id="currency-from" aria-label="From currency"></select></div>
+<div class="currency-card glass-card"><div class="currency-card-head"><span>FROM</span><span>YOU HAVE</span></div><div class="currency-identity"><img class="currency-flag hidden" id="currency-from-flag" alt=""><span class="currency-flag-fallback" id="currency-from-fallback" aria-hidden="true">¤</span><div><div class="currency-code" id="currency-from-code">USD</div><div class="currency-name" id="currency-from-name">US Dollar</div></div></div><select class="glass-select" id="currency-from" aria-label="From currency"></select></div>
 <button class="currency-swap" id="currency-swap" type="button" aria-label="Swap currencies"><svg><use href="#i-swap"/></svg></button>
-<div class="currency-card glass-card"><div class="currency-card-head"><span>TO</span><span>YOU GET</span></div><div class="currency-identity"><img class="currency-flag" id="currency-to-flag" src="https://flagcdn.com/w40/in.png" alt="India flag"><span class="currency-flag-fallback hidden" id="currency-to-fallback" aria-hidden="true">¤</span><div><div class="currency-code" id="currency-to-code">INR</div><div class="currency-name" id="currency-to-name">Indian Rupee</div></div></div><select class="glass-select" id="currency-to" aria-label="To currency"></select></div>
+<div class="currency-card glass-card"><div class="currency-card-head"><span>TO</span><span>YOU GET</span></div><div class="currency-identity"><img class="currency-flag hidden" id="currency-to-flag" alt=""><span class="currency-flag-fallback" id="currency-to-fallback" aria-hidden="true">¤</span><div><div class="currency-code" id="currency-to-code">INR</div><div class="currency-name" id="currency-to-name">Indian Rupee</div></div></div><select class="glass-select" id="currency-to" aria-label="To currency"></select></div>
 </div>
 <div class="currency-footer"><button class="glass-button primary" id="currency-convert" type="button">Convert currency ↗</button><div class="currency-rate" id="currency-meta">Rates load when you convert. Last updated date will appear here.</div></div>
 <div class="convert-result"><div class="result-label">CONVERTED AMOUNT</div><div class="result-value" id="currency-result">—</div><div class="result-meta" id="currency-result-meta">Choose currencies and convert to retrieve a reference rate.</div></div>
@@ -421,13 +432,6 @@ body[data-theme="day"] .lab-calc-sources a{color:#5369bb}
 <div class="tool-actions"><button class="glass-button primary" id="unit-convert" type="button">Convert units ↗</button></div>
 <div class="convert-result"><div class="result-label">CONVERSION RESULT</div><div class="result-value" id="unit-result">—</div><div class="result-meta" id="unit-formula"></div></div>
 <p class="status-line" id="unit-status" aria-live="polite">Select a category to begin.</p>
-</div>
-<div class="unit-picker-overlay hidden" id="unit-picker-overlay" aria-hidden="true">
-<div class="unit-picker-sheet glass-card" role="dialog" aria-modal="true" aria-labelledby="unit-picker-title">
-<div class="unit-picker-header"><span></span><h3 id="unit-picker-title">Select unit</h3><button type="button" class="unit-picker-close" id="unit-picker-cancel" aria-label="Close unit picker">✕</button></div>
-<div class="unit-picker-search-wrap" id="unit-picker-search-wrap"><input id="unit-picker-search" type="search" placeholder="Search units…" aria-label="Search units"></div>
-<div class="unit-picker-list" id="unit-picker-list"></div>
-</div>
 </div>
 </section>
 <section class="tool-panel glass glass-card" id="lab">
@@ -452,12 +456,6 @@ body[data-theme="day"] .lab-calc-sources a{color:#5369bb}
 <div class="tool-actions"><button class="glass-button primary" id="lab-convert" type="button">Calculate conversion ↗</button><button class="glass-button" id="lab-swap" type="button">Swap units</button></div>
 <div class="convert-result"><div class="result-label">LAB CONVERSION RESULT</div><div class="result-value" id="lab-result">—</div><div class="result-meta" id="lab-formula">No result calculated yet.</div></div>
 <p class="status-line" id="lab-status" aria-live="polite">Select mass or molar concentration to begin.</p>
-<div class="unit-picker-overlay hidden" id="lab-picker-overlay">
-<div class="unit-picker-sheet glass-card" role="dialog" aria-modal="true" aria-labelledby="lab-picker-title">
-<div class="unit-picker-header"><button type="button" id="lab-picker-cancel" aria-label="Close unit picker">✕</button><h3 id="lab-picker-title">Select unit</h3><span></span></div>
-<div class="unit-picker-list" id="lab-picker-list"></div>
-</div>
-</div>
 </div>
 <div class="lab-molar-workspace hidden" id="lab-molar-workspace">
 <div class="convert-grid lab-fields">
@@ -508,6 +506,16 @@ body[data-theme="day"] .lab-calc-sources a{color:#5369bb}
 </div>
 </section>
 </main></div>
+
+<dialog class="unit-picker-sheet glass-card" id="unit-picker-dialog" aria-labelledby="unit-picker-title">
+<div class="unit-picker-header"><span></span><h3 id="unit-picker-title">Select unit</h3><button type="button" class="unit-picker-close" id="unit-picker-cancel" autofocus aria-label="Close unit picker">✕</button></div>
+<div class="unit-picker-search-wrap" id="unit-picker-search-wrap"><input id="unit-picker-search" class="glass-input" type="search" placeholder="Search units…" aria-label="Search units"></div>
+<div class="unit-picker-list" id="unit-picker-list"></div>
+</dialog>
+<dialog class="unit-picker-sheet glass-card" id="lab-picker-dialog" aria-labelledby="lab-picker-title">
+<div class="unit-picker-header"><span></span><h3 id="lab-picker-title">Select unit</h3><button type="button" class="unit-picker-close" id="lab-picker-cancel" autofocus aria-label="Close unit picker">✕</button></div>
+<div class="unit-picker-list" id="lab-picker-list"></div>
+</dialog>
 
 <button class="virtual-keypad-toggle" id="virtual-keypad-toggle" type="button" aria-pressed="false">⌨ Open keypad</button><div class="virtual-keypad hidden" id="virtual-keypad" role="group" aria-label="Numeric keypad"><div class="virtual-keypad-head"><span>NUMBER PAD</span><button type="button" data-vk="done" aria-label="Close numeric keypad">Done ✕</button></div><div class="virtual-keypad-grid"><button type="button" data-vk="7">7</button><button type="button" data-vk="8">8</button><button type="button" data-vk="9">9</button><button type="button" data-vk="4">4</button><button type="button" data-vk="5">5</button><button type="button" data-vk="6">6</button><button type="button" data-vk="1">1</button><button type="button" data-vk="2">2</button><button type="button" data-vk="3">3</button><button type="button" data-vk=".">.</button><button type="button" data-vk="0">0</button><button type="button" data-vk="back">⌫</button><button type="button" data-vk="clear" class="vk-clear">Clear</button><button type="button" data-vk="-">±</button><button type="button" data-vk="done" class="vk-done">Done</button></div></div>
 <script defer src="/scripts/script.js"></script>
