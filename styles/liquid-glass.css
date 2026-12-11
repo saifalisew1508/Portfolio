@@ -379,3 +379,19 @@ html body[data-theme="day"] .contact-card textarea {
     transition: none !important;
   }
 }
+
+/* Optical glass refresh: readable surfaces, stable controls, responsive spacing. */
+:root{--ios-glass-bg:linear-gradient(155deg,#ffffff20,#b6d5ff08 55%,#9abfff15);--ios-glass-blur:blur(12px) saturate(155%);}
+html body .glass-card:not(.global-glass-nav),html body .game-panel,html body .tool-panel{border-radius:26px!important;}
+html body .game-panel,html body .tool-panel,html body .nav-card,html body .math-layout{background:var(--ios-glass-bg)!important;border:1px solid var(--ios-glass-border)!important;box-shadow:var(--ios-glass-shadow)!important;backdrop-filter:var(--ios-glass-blur);-webkit-backdrop-filter:var(--ios-glass-blur);}
+html body .calc-keys button{animation:none!important;translate:none!important;border-radius:22px!important;aspect-ratio:1.3!important;min-height:44px!important;font-variant-numeric:tabular-nums;}
+html body .calc-keys button:not(.equal){background:linear-gradient(150deg,#ffffff26,#ffffff08)!important;box-shadow:inset 0 1px 0 #ffffff40,0 5px 12px #0002!important;}
+html body[data-theme="day"] .calc-keys button:not(.equal){color:#172033!important;background:linear-gradient(150deg,#ffffffd9,#d8e5f4aa)!important;}
+html body .calc-display{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+html body .game-tab,html body .arcade-btn{min-height:44px;border-radius:999px;}
+html body .nav-card.active{animation:none!important;}
+html body :focus-visible{outline:2px solid #82baff;outline-offset:3px;}
+html body .hero h1{letter-spacing:-.065em;text-wrap:balance;}
+@media(max-width:580px){html body .calc-keys button{border-radius:15px!important;}html body .game-panel,html body .tool-panel{border-radius:20px!important;}}
+@supports not (backdrop-filter:blur(1px)){html body .glass-card,html body .game-panel,html body .tool-panel{background:#182840!important;}html body[data-theme="day"] .glass-card,html body[data-theme="day"] .game-panel,html body[data-theme="day"] .tool-panel{background:#eef4ff!important;}}
+@media(prefers-reduced-motion:reduce){html body .glass-card:active{transform:none;}html body .game-panel,html body .tool-panel{animation:none!important;}}
