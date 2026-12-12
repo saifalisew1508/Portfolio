@@ -281,3 +281,52 @@ html body[data-theme="day"] .nav-card.active {
   html body .calc-keys button { border-radius: 15px !important; }
   html body :is(.game-panel, .tool-panel).glass-card { border-radius: 20px !important; }
 }
+
+
+/* Resume layout wrappers are structural only; the four panels are the glass. */
+html body main :is(.resume-slider,.resume-track,.resume-columns,.resume-skill-cards) {
+  background: transparent !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html body main :is(.resume-slider,.resume-track,.resume-columns,.resume-skill-cards)::before,
+html body main :is(.resume-slider,.resume-track,.resume-columns,.resume-skill-cards)::after {
+  content: none !important;
+  display: none !important;
+}
+html body main .resume-track { padding-inline: 0 !important; }
+
+/* Spring navigation lens: fast travel followed by a controlled overshoot. */
+html body .global-glass-nav .global-nav-lens {
+  transition: transform 590ms cubic-bezier(.18,1.42,.35,1),
+    width 460ms cubic-bezier(.18,1.30,.35,1),
+    height 460ms cubic-bezier(.18,1.30,.35,1) !important;
+}
+
+/* Independent transform properties do not replace existing layout transforms. */
+html body .motion-glass {
+  translate: var(--card-motion-x,0px) var(--card-motion-y,0px) !important;
+  scale: var(--card-motion-scale,1) !important;
+  transform-origin: center;
+}
+html body .motion-enable {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-rim);
+  background: var(--glass-tint);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .motion-glass { translate: none !important; scale: none !important; }
+  html body .global-glass-nav .global-nav-lens { transition: none !important; }
+  html body .motion-enable { display: none; }
+}
