@@ -355,21 +355,7 @@ import { createGlassOptics } from './glass-optics.js';
       sensorEnabled = true;
       window.addEventListener('deviceorientation', orientation, {passive:true});
     }
-    if (coarse.matches && typeof DeviceOrientationEvent !== 'undefined') {
-      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-        const button = document.createElement('button');
-        button.type='button'; button.className='motion-enable'; button.textContent='Enable tilt';
-        button.addEventListener('click', async () => {
-          try {
-            if (await DeviceOrientationEvent.requestPermission() === 'granted') {
-              attachSensor(); button.remove();
-            } else { button.textContent='Tilt unavailable'; button.disabled=true; }
-          } catch (_) { button.textContent='Tilt unavailable'; button.disabled=true; }
-        });
-        const menu = document.querySelector('.global-more-menu');
-        if (menu) menu.appendChild(button);
-      } else attachSensor();
-    }
+    if (coarse.matches && typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') attachSensor();
     window.addEventListener('orientationchange', () => { baseline=null; tiltX=tiltY=0; schedule(); });
     window.addEventListener('blur', reset);
     document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
