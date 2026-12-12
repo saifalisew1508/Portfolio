@@ -69,7 +69,7 @@ import { createGlassOptics } from './glass-optics.js';
   `;
 
   const palettes = {
-    night: ['#0a081f', '#244a78', '#345c9a', '#5969a8', '#245c79'],
+    night: ['#10172c', '#285c88', '#416eb2', '#6869ba', '#24748a'],
     day: ['#e8f2ff', '#cadcf8', '#bad8fa', '#d4cdf5', '#b7e1ef']
   };
 
@@ -141,8 +141,8 @@ import { createGlassOptics } from './glass-optics.js';
         const [baseColor, ...palette] = palettes[theme];
         gl.uniform3fv(base, rgb(baseColor));
         gl.uniform3fv(colors, palette.flatMap(rgb));
-        gl.uniform1f(dim, theme === 'day' ? 0 : 0.25);
-        gl.uniform1f(contourStrength, theme === 'day' ? 0.15 : 0.35);
+        gl.uniform1f(dim, theme === 'day' ? 0 : 0.12);
+        gl.uniform1f(contourStrength, theme === 'day' ? 0.20 : 0.46);
       }
       gl.uniform1f(time, motion.matches ? 0 : elapsed / 1000);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -244,9 +244,142 @@ import { createGlassOptics } from './glass-optics.js';
     }, { passive: true });
   }
 
+
+  // Small parallax offsets preserve the axis-aligned optical renderer and layout.
+  function initCardMotion() {
+    const selector = 'main :is(.glass-card,.resume-panel,.about-detail-strip > div,.nav-card,.game-panel,.tool-panel), .site-footer .socials a';
+    const cards = Array.from(document.querySelectorAll(selector)).filter(el =>
+      !el.closest('.unit-picker-overlay,dialog,.global-glass-nav') &&
+      !el.matches('.game-panel,.tool-panel') &&
+      !el.querySelector('canvas,iframe,.unit-picker-overlay')
+    );
+    const visible = new Set();
+    const states = new WeakMap();
+    let frame = 0, hovered = null, pressed = null, tiltX = 0, tiltY = 0;
+    let baseline = null, sensorEnabled = false;
+    const coarse = matchMedia('(pointer: coarse)');
+    const clamp = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
+    const state = el => {
+      if (!states.has(el)) states.set(el,{x:0,y:0,vx:0,vy:0,scale:1,vs:0,tx:0,ty:0});
+      return states.get(el);
+    };
+    const spring = (value, velocity, target) => {
+      velocity = (velocity + (target - value) * .16) * .70;
+      return [value + velocity, velocity];
+    };
+    function tick() {
+      frame = 0;
+      if (motion.matches || document.hidden) return;
+      let moving = false;
+      for (const el of visible) {
+        const a = state(el);
+        const x = hovered === el ? a.tx : (coarse.matches ? tiltX : 0);
+        const y = hovered === el ? a.ty : (coarse.matches ? tiltY : 0);
+        const scale = pressed === el ? 1.025 : 1;
+        [a.x,a.vx] = spring(a.x,a.vx,x);
+        [a.y,a.vy] = spring(a.y,a.vy,y);
+        [a.scale,a.vs] = spring(a.scale,a.vs,scale);
+        if (Math.abs(a.x-x)+Math.abs(a.y-y)+Math.abs(a.vx)+Math.abs(a.vy)>.02 ||
+            Math.abs(a.scale-scale)+Math.abs(a.vs)>.0002) moving = true;
+        el.style.setProperty('--card-motion-x', a.x.toFixed(2)+'px');
+        el.style.setProperty('--card-motion-y', a.y.toFixed(2)+'px');
+        el.style.setProperty('--card-motion-scale', a.scale.toFixed(4));
+      }
+      if (moving) schedule();
+    }
+    function schedule() {
+      if (!frame && !motion.matches && !document.hidden) frame = requestAnimationFrame(tick);
+    }
+    function reset() {
+      hovered = pressed = null; tiltX = tiltY = 0; baseline = null;
+      for (const el of cards) {
+        states.delete(el);
+        el.style.removeProperty('--card-motion-x');
+        el.style.removeProperty('--card-motion-y');
+        el.style.removeProperty('--card-motion-scale');
+      }
+      cancelAnimationFrame(frame); frame = 0;
+    }
+    cards.forEach(el => el.classList.add('motion-glass'));
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target);
+          else {
+            visible.delete(entry.target);
+            if (hovered === entry.target) hovered = null;
+            if (pressed === entry.target) pressed = null;
+            states.delete(entry.target);
+            entry.target.style.removeProperty('--card-motion-x');
+            entry.target.style.removeProperty('--card-motion-y');
+            entry.target.style.removeProperty('--card-motion-scale');
+          }
+        }
+        schedule();
+      }, {rootMargin:'24px'});
+      cards.forEach(el => observer.observe(el));
+    } else cards.forEach(el => visible.add(el));
+    document.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'mouse' || motion.matches) return;
+      const el = event.target.closest('.motion-glass');
+      hovered = el;
+      if (el) {
+        const rect = el.getBoundingClientRect(), a = state(el);
+        a.tx = clamp((event.clientX-rect.left)/Math.max(1,rect.width)-.5,-.5,.5)*9;
+        a.ty = clamp((event.clientY-rect.top)/Math.max(1,rect.height)-.5,-.5,.5)*9;
+      }
+      schedule();
+    }, {passive:true});
+    document.addEventListener('pointerdown', event => {
+      if (motion.matches || !event.isPrimary || event.button !== 0) return;
+      if (event.target.closest('input,textarea,select,canvas,iframe,[contenteditable]')) return;
+      pressed = event.target.closest('.motion-glass');
+      schedule();
+    }, {passive:true});
+    function release() { pressed = null; schedule(); }
+    document.addEventListener('pointerup', release, {passive:true});
+    document.addEventListener('pointercancel', release, {passive:true});
+    document.addEventListener('pointerout', event => {
+      if (!event.relatedTarget) { hovered = null; release(); }
+    }, {passive:true});
+    function orientation(event) {
+      if (motion.matches || !coarse.matches || !Number.isFinite(event.beta) || !Number.isFinite(event.gamma)) return;
+      if (!baseline) baseline = {beta:event.beta,gamma:event.gamma};
+      const dx=clamp(event.gamma-baseline.gamma,-20,20)*.20;
+      const dy=clamp(event.beta-baseline.beta,-20,20)*.20;
+      tiltX += (dx-tiltX)*.25; tiltY += (dy-tiltY)*.25;
+      schedule();
+    }
+    function attachSensor() {
+      if (sensorEnabled) return;
+      sensorEnabled = true;
+      window.addEventListener('deviceorientation', orientation, {passive:true});
+    }
+    if (coarse.matches && typeof DeviceOrientationEvent !== 'undefined') {
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        const button = document.createElement('button');
+        button.type='button'; button.className='motion-enable'; button.textContent='Enable tilt';
+        button.addEventListener('click', async () => {
+          try {
+            if (await DeviceOrientationEvent.requestPermission() === 'granted') {
+              attachSensor(); button.remove();
+            } else { button.textContent='Tilt unavailable'; button.disabled=true; }
+          } catch (_) { button.textContent='Tilt unavailable'; button.disabled=true; }
+        });
+        const menu = document.querySelector('.global-more-menu');
+        if (menu) menu.appendChild(button);
+      } else attachSensor();
+    }
+    window.addEventListener('orientationchange', () => { baseline=null; tiltX=tiltY=0; schedule(); });
+    window.addEventListener('blur', reset);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
+    motion.addEventListener('change', reset);
+  }
+
   // The dock is generated by navigation.js, after the HTML has been parsed.
   document.addEventListener('DOMContentLoaded', () => {
     initAurora();
     initHighlight();
+    initCardMotion();
   }, { once: true });
 })();
