@@ -127,6 +127,7 @@
     more.classList.add('open');
     toggle.setAttribute('aria-expanded', 'true');
     refreshThemeOptions();
+    menu.scrollTop = 0;
   }
 
   function scrollToSection(key) {
