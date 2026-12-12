@@ -54,10 +54,7 @@
         '<a href="/music">Music</a>' +
         '<a href="/game">Game</a>' +
         '<a href="/calculator">Calculator</a>' +
-        '<div class="global-menu-divider"></div>' +
-        '<p class="global-menu-heading">PORTALS</p>' +
-        '<a href="/user">User Portal</a>' +
-        '<a href="/admin">Admin Panel</a>' +
+        '<a href="/learn">Let&#39;s Learn</a>' +
         '<div class="global-menu-divider"></div>' +
         '<p class="global-menu-heading">APPEARANCE</p>' +
         '<div class="global-theme-options" role="group" aria-label="Appearance options"></div>' +
