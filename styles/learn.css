@@ -29,3 +29,10 @@ html body.learn-page .learn-wrap :is(h1,h2,h3){font-weight:400;letter-spacing:.0
 .learn-page .learn-figure figcaption{font-family:'Patrick Hand',cursive;font-size:11px;letter-spacing:.05em}
 .learn-page .ink-graph path{stroke-linejoin:round;stroke-linecap:round}
 @media(max-width:700px){.learn-page .learn-wrap .learn-summary,.learn-page .learn-wrap .learn-facts p{font-size:17px}}
+
+/* Original illustrated study sheets: preserve aspect ratio, texture and detail. */
+.learn-page .original-illustration{background:#fffdf7;overflow:hidden;border-radius:16px;padding:0}
+.learn-page .learn-image-link{display:block;line-height:0;cursor:zoom-in;outline-offset:-4px}
+.learn-page .original-illustration img{display:block;width:100%;height:auto;object-fit:contain;filter:none;transform:none}
+.learn-page .original-illustration figcaption{padding:9px 8px;color:#4d5064;line-height:1.4}
+@media(prefers-reduced-motion:no-preference){.learn-page .learn-image-link:active img{animation:atlas-press .42s cubic-bezier(.2,.75,.3,1)}@keyframes atlas-press{0%,100%{scale:1}40%{scale:.985}75%{scale:1.004}}}
