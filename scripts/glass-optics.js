@@ -25,30 +25,30 @@ const fragment = `
 
     vec2 axis = corner.x > corner.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
     vec2 outward = (length(outer) > 0.001 ? normalize(outer) : axis) * sign(local + 0.0001);
-    float bevel = clamp(min(halfSize.x, halfSize.y) * 0.48, 4.0, 19.0);
+    float bevel = clamp(min(halfSize.x, halfSize.y) * 0.62, 5.0, 28.0);
     float curve = 1.0 - smoothstep(0.0, bevel, -distance);
-    float slope = curve * 0.82;
+    float slope = curve * 0.94;
     vec3 normal = vec3(outward * slope, sqrt(1.0 - slope * slope));
     vec3 view = vec3(0.0, 0.0, -1.0);
     const float ior = 1.46;
     // Light enters through the curved face and exits through the flat back.
     vec3 inside = refract(view, normal, 1.0 / ior);
     vec3 outgoing = refract(inside, vec3(0.0, 0.0, 1.0), ior);
-    vec2 bend = (outgoing.xy / max(-outgoing.z, 0.25)) * bevel * 2.35;
-    vec2 source = pixel + bend - local * (1.0 - curve) * 0.035;
+    vec2 bend = clamp(outgoing.xy / max(-outgoing.z, 0.25), -1.4, 1.4) * bevel * 3.1;
+    vec2 source = pixel + bend;
 
     vec3 transmitted = sampleScene(source);
     transmitted.r = sampleScene(source + bend * 0.035).r;
     transmitted.b = sampleScene(source - bend * 0.035).b;
 
     vec3 reflection = sampleScene(pixel + outward * bevel * 1.7);
-    float fresnel = 0.034 + 0.966 * pow(1.0 - normal.z, 5.0);
+    float fresnel = curve * (0.04 + 0.96 * pow(1.0 - normal.z, 3.0));
     vec3 glass = mix(transmitted, reflection, fresnel);
     vec2 light = normalize(vec2(-0.56, -0.83));
     float facing = dot(outward, light);
-    float rim = exp(-max(0.0, -distance) / 2.4);
+    float rim = exp(-max(0.0, -distance) / 4.0);
     float gleam = pow(max(facing, 0.0), 3.0);
-    glass += vec3(0.76, 0.89, 1.0) * (curve * gleam * 0.09 + rim * (0.09 + gleam * 0.24));
+    glass += vec3(0.94, 0.96, 1.0) * (curve * gleam * 0.11 + rim * (0.05 + gleam * 0.21));
     glass *= 1.0 - curve * max(-facing, 0.0) * 0.12;
     float coverage = 1.0 - smoothstep(-0.9, 0.7, distance);
     gl_FragColor = vec4(glass, coverage);
@@ -64,8 +64,8 @@ const copyFragment = `
   }
 `;
 
-const surfaces = '.glass-card:not(dialog), .about-detail-strip > div, .site-header, .header-cta, .socials a, .global-nav-lens';
-const chrome = '.site-header, .header-cta, .global-glass-nav, .global-nav-lens';
+const surfaces = ".glass-card:not(dialog), .learn-entry, .resume-panel, .info-card, .project-card, .contact-card, .about-detail-strip > div, .nav-card, .currency-card, .unit-convert-card, .game-panel, .tool-panel, .music-player, .music-track, .site-header, .header-cta, .socials a, .round-link, .global-nav-lens, .global-more-menu, .global-more-menu a, .global-theme-options button, .game-tab, .arcade-btn, .learn-tabs button, .learn-more, .calc-keys button:not(.equal), .virtual-keypad";
+const chrome = '.site-header, .header-cta, .global-glass-nav, .global-nav-lens, .global-more-menu, .global-more-menu a, .global-theme-options button';
 
 function measureRadii(element, box) {
   const style = getComputedStyle(element);
@@ -85,8 +85,13 @@ export function createGlassOptics(gl, createProgram, useProgram) {
   const sceneTarget = gl.createFramebuffer();
   if (!sceneTexture || !sceneTarget) return null;
 
-  const candidates = [...document.querySelectorAll(surfaces)];
-  const panes = candidates.filter(el => !el.matches(chrome)).concat(candidates.filter(el => el.matches(chrome)));
+  let panes = [];
+  function refresh() {
+    const candidates = [...document.querySelectorAll(surfaces)];
+    panes = candidates.filter(el => !el.matches(chrome)).concat(candidates.filter(el => el.matches(chrome)));
+    panes.forEach(el => el.classList.add('crystal-surface'));
+  }
+  refresh();
   const copyPixels = gl.getUniformLocation(copyProgram, 'pixels');
   const opticsPixels = gl.getUniformLocation(opticsProgram, 'pixels');
   const opticsViewport = gl.getUniformLocation(opticsProgram, 'viewport');
@@ -127,6 +132,7 @@ export function createGlassOptics(gl, createProgram, useProgram) {
     const scaleX = width / viewportWidth;
     const scaleY = height / viewportHeight;
     for (const element of panes) {
+      if (!element.isConnected || !element.getClientRects().length) continue;
       const box = element.getBoundingClientRect();
       const left = Math.max(0, Math.floor((box.left - 1) * scaleX));
       const right = Math.min(width, Math.ceil((box.right + 1) * scaleX));
@@ -149,5 +155,5 @@ export function createGlassOptics(gl, createProgram, useProgram) {
     gl.disable(gl.BLEND);
   }
 
-  return { target: sceneTarget, panes, resize, paint };
+  return { target: sceneTarget, get panes(){return panes;}, refresh, resize, paint };
 }

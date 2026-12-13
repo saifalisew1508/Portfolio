@@ -9,3 +9,5 @@ html body main .learn-entry{position:relative;isolation:isolate;background:linea
 .learn-figure{background:repeating-linear-gradient(0deg,#faf7ef 0,#faf7ef 23px,#dce1ec 24px);border-radius:17px}.learn-figure svg{font-family:'Segoe Print','Bradley Hand',cursive;stroke-linejoin:round}.learn-figure svg text{font-weight:600}.learn-figure svg path,.learn-figure svg ellipse,.learn-figure svg circle{stroke-linecap:round}.learn-figure figcaption{font-size:9px;letter-spacing:.09em}
 .learn-toggle:focus-visible,.learn-more:focus-visible{outline:2px solid #8da6ff;outline-offset:4px}
 @media(prefers-reduced-motion:reduce){.learn-expand,.learn-toggle span,.learn-entry{transition:none!important}}
+
+html body[data-glass-optics] main .learn-entry.crystal-surface{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:inset 0 1px 1px #ffffff38,0 5px 16px #0002!important;}

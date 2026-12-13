@@ -213,7 +213,12 @@ import { createGlassOptics } from './glass-optics.js';
     new ResizeObserver(resize).observe(backdrop);
     if (optics) {
       const geometry = new ResizeObserver(updateGeometry);
-      optics.panes.forEach(pane => geometry.observe(pane));
+      function observePanes(){geometry.disconnect(); optics.refresh(); optics.panes.forEach(pane => geometry.observe(pane)); updateGeometry();}
+      observePanes();
+      new MutationObserver(records => {
+        if(records.some(record => [...record.addedNodes,...record.removedNodes].some(node=>node.nodeType===1))) observePanes();
+      }).observe(document.body,{childList:true,subtree:true});
+      document.addEventListener('click',updateGeometry,{passive:true});
       window.addEventListener('scroll', updateGeometry, { passive: true });
     }
     new MutationObserver(() => {
