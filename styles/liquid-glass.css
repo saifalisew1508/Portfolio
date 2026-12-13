@@ -369,3 +369,27 @@ html body[data-glass-optics] :is(.learn-tabs button[aria-pressed="true"],.game-t
   }
   html body :is(.global-more-menu a,.global-theme-options button,.game-tab,.learn-tabs button,.learn-more,.arcade-btn,.header-cta):active{scale:1.035}
 }
+
+/* Selective chrome frost: preserve clear crystal on all content cards. */
+html body[data-glass-optics] .site-header.crystal-surface.crystal-surface {
+  background: rgba(12,20,34,.48) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(125%) !important;
+  backdrop-filter: blur(22px) saturate(125%) !important;
+}
+html body[data-glass-optics][data-theme="day"] .site-header.crystal-surface.crystal-surface {
+  background: rgba(232,241,253,.64) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(125%) !important;
+  backdrop-filter: blur(22px) saturate(125%) !important;
+}
+@media (max-width:760px) {
+  html body[data-glass-optics] .global-glass-nav.crystal-surface.crystal-surface:not(.in-header) {
+    background: rgba(12,20,34,.52) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(125%) !important;
+    backdrop-filter: blur(24px) saturate(125%) !important;
+  }
+  html body[data-glass-optics][data-theme="day"] .global-glass-nav.crystal-surface.crystal-surface:not(.in-header) {
+    background: rgba(232,241,253,.68) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(125%) !important;
+    backdrop-filter: blur(24px) saturate(125%) !important;
+  }
+}
