@@ -25,7 +25,7 @@ const fragment = `
 
     vec2 axis = corner.x > corner.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
     vec2 outward = (length(outer) > 0.001 ? normalize(outer) : axis) * sign(local + 0.0001);
-    float bevel = clamp(min(halfSize.x, halfSize.y) * 0.62, 5.0, 28.0);
+    float bevel = clamp(min(halfSize.x, halfSize.y) * 0.68, 5.0, 32.0);
     float curve = 1.0 - smoothstep(0.0, bevel, -distance);
     float slope = curve * 0.94;
     vec3 normal = vec3(outward * slope, sqrt(1.0 - slope * slope));
@@ -34,7 +34,7 @@ const fragment = `
     // Light enters through the curved face and exits through the flat back.
     vec3 inside = refract(view, normal, 1.0 / ior);
     vec3 outgoing = refract(inside, vec3(0.0, 0.0, 1.0), ior);
-    vec2 bend = clamp(outgoing.xy / max(-outgoing.z, 0.25), -1.4, 1.4) * bevel * 3.1;
+    vec2 bend = clamp(outgoing.xy / max(-outgoing.z, 0.25), -1.4, 1.4) * bevel * 3.35;
     vec2 source = pixel + bend;
 
     vec3 transmitted = sampleScene(source);
@@ -46,7 +46,7 @@ const fragment = `
     vec3 glass = mix(transmitted, reflection, fresnel);
     vec2 light = normalize(vec2(-0.56, -0.83));
     float facing = dot(outward, light);
-    float rim = exp(-max(0.0, -distance) / 4.0);
+    float rim = exp(-max(0.0, -distance) / 4.6);
     float gleam = pow(max(facing, 0.0), 3.0);
     glass += vec3(0.94, 0.96, 1.0) * (curve * gleam * 0.11 + rim * (0.05 + gleam * 0.21));
     glass *= 1.0 - curve * max(-facing, 0.0) * 0.12;
