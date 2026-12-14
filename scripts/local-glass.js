@@ -25,16 +25,19 @@ export function initLocalGlass(){
    lens(refresh){
     if(refresh||!w){w=host.offsetWidth;h=host.offsetHeight;radius=Math.min(w/2,h/2,parseFloat(getComputedStyle(host).borderTopLeftRadius)||0);}
     if(w<4||h<4||w*h>1300000){host.removeAttribute('data-local-glass-ready');return null;}
+    const edge=Math.min(48,Math.min(w,h)*.43);
+    host.style.setProperty('--local-rim-width',edge+'px');
+    host.style.setProperty('--local-rim-solid',Math.round(edge*.82)+'px');
     const b=host.getBoundingClientRect(),day=document.body.dataset.theme==='day',base=day?[.88,.93,1]:[.09,.15,.24];
-    return {left:0,top:0,width:w,height:h,unit:Math.max(.25,Math.min(1,h/120)),cx:w/2,cy:h/2,hx:w/2,hy:h/2,radius,bodyX:0,bevel:Math.min(32,h/4),shadow:0,shadowSoftness:1,shadowOffset:1,strength:1,color:base,surface:base,edgeClear:0,border:day?[.64,.73,.86]:[.9,.95,1],borderAlpha:.23,borderWidth:.8,cursorLight:false,screenX:b.left+b.width/2,screenY:b.top+b.height/2,
+    return {left:0,top:0,width:w,height:h,unit:Math.max(.25,Math.min(1,h/120)),cx:w/2,cy:h/2,hx:w/2,hy:h/2,radius,bodyX:0,bevel:Math.min(48,h*.43)/Math.max(.25,Math.min(1,h/120)),shadow:0,shadowSoftness:1,shadowOffset:1,strength:1,color:base,surface:base,edgeClear:0,border:day?[.64,.73,.86]:[.9,.95,1],borderAlpha:.44,borderWidth:1.15,cursorLight:false,screenX:b.left+b.width/2,screenY:b.top+b.height/2,
      refraction:{paint(back){
        back.fillStyle=day?'#e2ecfa':'#111e35';back.fillRect(0,0,w,h);
        const bg=backdrop?.auroraSample;if(!bg||!bg.width||!bg.height)return;
        const bb=backdrop.getBoundingClientRect();if(!bb.width||!bb.height)return;
        // Map the viewport texture into host coordinates; clip safely outside the viewport.
        back.drawImage(bg,(bb.left-b.left)*w/Math.max(1,b.width),(bb.top-b.top)*h/Math.max(1,b.height),bb.width*w/Math.max(1,b.width),bb.height*h/Math.max(1,b.height));
-      },refract:1,magnify:0,dispersion:.12,blurCenter:0,blurEdge:0,frost:0,bezel:{depth:Math.min(28,w*.2,h*.2),bend:Math.min(30,w*.2,h*.2),zoom:1,split:.12,shine:.8}},
-     tune:{mirror:0,rim:1.15,reflection:1.1,inner:.8}};
+      },refract:1,magnify:0,dispersion:.12,blurCenter:0,blurEdge:0,frost:0,bezel:{depth:edge,bend:Math.min(edge*2.5,Math.min(w,h)*.47),zoom:1,split:.18,shine:1}},
+     tune:{mirror:0,rim:1.6,rimWidth:1.4,reflection:1.45,inner:1.35,fresnel:1.4,caustic:1.1}};
    },
    drawn(){if(sourceAvailable&&backdrop?.auroraSample)host.setAttribute('data-local-glass-ready','');},
    lost(){host.removeAttribute('data-local-glass-ready');},
