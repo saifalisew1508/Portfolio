@@ -115,13 +115,15 @@ export function createGlassOptics(gl, createProgram, useProgram) {
     return ready;
   }
 
-  function paint(width, height, viewportWidth, viewportHeight) {
+  function paint(width, height, viewportWidth, viewportHeight, scrolling = false) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.bindTexture(gl.TEXTURE_2D, sceneTexture);
     useProgram(copyProgram);
     gl.uniform2f(copyPixels, width, height);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
+    // During compositor scrolling, no viewport-positioned pane geometry is safe.
+    if (scrolling) return;
     useProgram(opticsProgram);
     gl.uniform2f(opticsPixels, width, height);
     gl.uniform2f(opticsViewport, viewportWidth, viewportHeight);

@@ -130,6 +130,21 @@ import { createGlassOptics } from './glass-optics.js';
     let viewportHeight = 1;
     let sceneDirty = true;
     let geometryDirty = true;
+    let scrollTimer = 0;
+    let scrolling = false;
+    function beginScroll() {
+      if (!opticsReady) return;
+      scrolling = true;
+      document.body.setAttribute('data-glass-scrolling','');
+      geometryDirty = true;
+      schedule();
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        scrolling = false;
+        geometryDirty = true;
+        schedule();
+      }, 150);
+    }
 
     function drawScene() {
       gl.bindFramebuffer(gl.FRAMEBUFFER, opticsReady ? optics.target : null);
@@ -158,7 +173,8 @@ import { createGlassOptics } from './glass-optics.js';
 
       if (sceneDirty) drawScene();
       if (opticsReady && (sceneDirty || geometryDirty)) {
-        optics.paint(canvas.width, canvas.height, viewportWidth, viewportHeight);
+        optics.paint(canvas.width, canvas.height, viewportWidth, viewportHeight, scrolling);
+        if (!scrolling) document.body.removeAttribute('data-glass-scrolling');
       }
       sceneDirty = false;
       geometryDirty = false;
@@ -205,6 +221,8 @@ import { createGlassOptics } from './glass-optics.js';
     canvas.addEventListener('webglcontextlost', () => {
       stop();
       document.body.removeAttribute('data-glass-optics');
+      document.body.removeAttribute('data-glass-scrolling');
+      clearTimeout(scrollTimer);
       canvas.hidden = true;
     });
 
@@ -219,7 +237,13 @@ import { createGlassOptics } from './glass-optics.js';
         if(records.some(record => [...record.addedNodes,...record.removedNodes].some(node=>node.nodeType===1))) observePanes();
       }).observe(document.body,{childList:true,subtree:true});
       document.addEventListener('click',updateGeometry,{passive:true});
-      window.addEventListener('scroll', updateGeometry, { passive: true });
+      window.addEventListener('scroll', beginScroll, { passive: true, capture: true });
+      window.visualViewport?.addEventListener('scroll', beginScroll, {passive:true});
+      window.visualViewport?.addEventListener('resize', beginScroll, {passive:true});
+      // Hide stale optical geometry before native compositor-driven touch scrolling starts.
+      let touchX=0,touchY=0;
+      document.addEventListener('touchstart', e=>{if(e.touches.length===1){touchX=e.touches[0].clientX;touchY=e.touches[0].clientY;}},{passive:true});
+      document.addEventListener('touchmove', e=>{if(e.touches.length===1&&Math.abs(e.touches[0].clientY-touchY)>7&&Math.abs(e.touches[0].clientY-touchY)>Math.abs(e.touches[0].clientX-touchX))beginScroll();},{passive:true});
     }
     new MutationObserver(() => {
       sceneDirty = true;
@@ -274,7 +298,7 @@ import { createGlassOptics } from './glass-optics.js';
     };
     function tick() {
       frame = 0;
-      if (motion.matches || document.hidden) return;
+      if (motion.matches || document.hidden || document.body.hasAttribute('data-glass-scrolling')) return;
       let moving = false;
       for (const el of visible) {
         const a = state(el);
@@ -348,7 +372,7 @@ import { createGlassOptics } from './glass-optics.js';
       if (!event.relatedTarget) { hovered = null; release(); }
     }, {passive:true});
     function orientation(event) {
-      if (motion.matches || !coarse.matches || !Number.isFinite(event.beta) || !Number.isFinite(event.gamma)) return;
+      if (document.body.hasAttribute('data-glass-scrolling') || motion.matches || !coarse.matches || !Number.isFinite(event.beta) || !Number.isFinite(event.gamma)) return;
       if (!baseline) baseline = {beta:event.beta,gamma:event.gamma};
       const dx=clamp(event.gamma-baseline.gamma,-20,20)*.20;
       const dy=clamp(event.beta-baseline.beta,-20,20)*.20;
