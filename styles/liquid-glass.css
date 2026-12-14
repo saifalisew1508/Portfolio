@@ -415,17 +415,6 @@ html body .site-header{backdrop-filter:blur(22px) saturate(125%)!important;-webk
 @media(prefers-reduced-motion:reduce){html body [data-local-glass]{scale:none!important;}}
 
 
-/* Keep the entire refractive bevel opaque, feather only its inner boundary.
-   The middle continues to show the real animated aurora without a snapshot. */
-html body [data-local-glass]>.local-glass-canvas{
-  --rim-solid:var(--local-rim-solid,24px);
-  --rim-width:var(--local-rim-width,32px);
-  -webkit-mask-image:linear-gradient(to bottom,#000 var(--rim-solid),transparent var(--rim-width)),linear-gradient(to top,#000 var(--rim-solid),transparent var(--rim-width)),linear-gradient(to right,#000 var(--rim-solid),transparent var(--rim-width)),linear-gradient(to left,#000 var(--rim-solid),transparent var(--rim-width));
-  mask-image:linear-gradient(to bottom,#000 var(--rim-solid),transparent var(--rim-width)),linear-gradient(to top,#000 var(--rim-solid),transparent var(--rim-width)),linear-gradient(to right,#000 var(--rim-solid),transparent var(--rim-width)),linear-gradient(to left,#000 var(--rim-solid),transparent var(--rim-width));
-  -webkit-mask-composite:source-over;
-  mask-composite:add;
-}
-html body [data-local-glass][data-local-glass-ready][data-glass-host]{
- background:transparent!important;
- box-shadow:0 8px 24px rgba(0,0,0,.18),inset 0 1px 1px rgba(255,255,255,.28)!important;
-}
+/* Rounded optical alpha is produced by the Zerowing shader, not CSS masks. */
+html body [data-local-glass]>.local-glass-canvas{inset:0!important;width:100%!important;height:100%!important;mask:none!important;-webkit-mask:none!important;border-radius:inherit!important;}
+html body [data-local-glass][data-local-glass-ready][data-glass-host]{background:transparent!important;box-shadow:0 8px 22px #0002!important;}
