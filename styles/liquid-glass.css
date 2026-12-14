@@ -418,3 +418,21 @@ html body .site-header{backdrop-filter:blur(22px) saturate(125%)!important;-webk
 /* Rounded optical alpha is produced by the Zerowing shader, not CSS masks. */
 html body [data-local-glass]>.local-glass-canvas{inset:0!important;width:100%!important;height:100%!important;mask:none!important;-webkit-mask:none!important;border-radius:inherit!important;}
 html body [data-local-glass][data-local-glass-ready][data-glass-host]{background:transparent!important;box-shadow:0 8px 22px #0002!important;}
+
+/* Fixed chrome contains real page content, not just aurora. Do not paint aurora
+   snapshots over it: use compositor-native glass for the popup and its controls. */
+html body .global-more-menu.global-more-menu-glass{
+ background:rgba(17,28,46,.96)!important;
+ -webkit-backdrop-filter:blur(26px) saturate(135%)!important;
+ backdrop-filter:blur(26px) saturate(135%)!important;
+ border:1px solid rgba(225,239,255,.32)!important;
+ box-shadow:inset 0 1px 1px #ffffff40,0 16px 40px #0005!important;
+}
+html body[data-theme="day"] .global-more-menu.global-more-menu-glass{background:rgba(240,247,255,.97)!important;color:#263149!important;}
+html body :is(.global-more-menu a,.global-theme-options button,.site-header .header-cta,.global-glass-nav .global-nav-lens){
+ background:linear-gradient(155deg,rgba(255,255,255,.14),rgba(255,255,255,.025) 55%,rgba(255,255,255,.06))!important;
+ border:1px solid var(--glass-rim)!important;
+ box-shadow:inset 0 1px 2px var(--glass-rim-highlight),inset 0 -2px 4px rgba(0,0,0,.12),0 3px 8px #0002!important;
+}
+html body[data-theme="day"] :is(.global-more-menu a,.global-theme-options button){color:#263149!important;}
+html body :is(.global-more-menu a,.global-theme-options button):focus-visible{outline:2px solid #91b5ff!important;outline-offset:2px}
