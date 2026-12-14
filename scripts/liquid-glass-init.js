@@ -81,7 +81,7 @@ import { initLocalGlass } from './local-glass.js';
     if (!backdrop) return;
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl', {
-      alpha: false, antialias: false, depth: false, powerPreference: 'low-power'
+      alpha: false, antialias: false, depth: false, preserveDrawingBuffer: true, powerPreference: 'low-power'
     });
     if (!gl) return;
 
@@ -114,6 +114,10 @@ import { initLocalGlass } from './local-glass.js';
     const program = createProgram(aurora);
     if (!program) return;
     const optics = null;
+    // Copy the completed frame immediately, before the browser composites/clears it.
+    const sample = document.createElement('canvas');
+    const sampleCtx = sample.getContext('2d', {alpha:false});
+    backdrop.auroraSample = null;
     let opticsReady = false;
 
     const resolution = gl.getUniformLocation(program, 'resolution');
@@ -161,6 +165,13 @@ import { initLocalGlass } from './local-glass.js';
       }
       gl.uniform1f(time, motion.matches ? 0 : elapsed / 1000);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (sampleCtx) {
+        if (sample.width !== canvas.width || sample.height !== canvas.height) {
+          sample.width = canvas.width; sample.height = canvas.height;
+        }
+        sampleCtx.drawImage(canvas, 0, 0);
+        backdrop.auroraSample = sample;
+      }
     }
 
     function frame(now) {
@@ -209,12 +220,16 @@ import { initLocalGlass } from './local-glass.js';
       viewportWidth = Math.max(1, backdrop.clientWidth);
       viewportHeight = Math.max(1, backdrop.clientHeight);
       const scale = Math.min(0.9, Math.sqrt(460000 / (viewportWidth * viewportHeight)));
-      canvas.width = Math.max(1, Math.round(viewportWidth * scale));
-      canvas.height = Math.max(1, Math.round(viewportHeight * scale));
+      const nextWidth = Math.max(1, Math.round(viewportWidth * scale));
+      const nextHeight = Math.max(1, Math.round(viewportHeight * scale));
+      if (canvas.width !== nextWidth) canvas.width = nextWidth;
+      if (canvas.height !== nextHeight) canvas.height = nextHeight;
       gl.viewport(0, 0, canvas.width, canvas.height);
       opticsReady = optics?.resize(canvas.width, canvas.height) ?? false;
       document.body.toggleAttribute('data-glass-optics', opticsReady);
       sceneDirty = true;
+      // Draw synchronously on resize to avoid exposing a cleared black buffer.
+      drawScene();
       schedule();
     }
 
@@ -224,6 +239,8 @@ import { initLocalGlass } from './local-glass.js';
       document.body.removeAttribute('data-glass-scrolling');
       clearTimeout(scrollTimer);
       canvas.hidden = true;
+      backdrop.auroraSample = null;
+      document.dispatchEvent(new Event('aurora-unavailable'));
     });
 
     backdrop.appendChild(canvas);
