@@ -1,0 +1,1 @@
+Vendored from https://github.com/bilalgursen/liquid-glass at ce60ac1563d41a28db965233eeb793e6608b7774. Engine source unchanged. Built locally with TypeScript; vanilla DOM adapter in scripts/local-glass.js. No runtime upstream requests.

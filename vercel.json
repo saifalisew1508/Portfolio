@@ -135,5 +135,8 @@
         }
       ]
     }
-  ]
+  ],
+  "buildCommand": "npm run build",
+  "outputDirectory": ".",
+  "framework": null
 }

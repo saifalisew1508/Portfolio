@@ -401,3 +401,15 @@ html body[data-glass-optics][data-glass-scrolling] .crystal-surface.crystal-surf
   border-color:rgba(230,235,244,.22)!important;
 }
 html body[data-glass-scrolling] .motion-glass{translate:none!important;scale:none!important;}
+
+/* Host-local Bilal glass canvas; no viewport-space duplicate card silhouettes. */
+html body [data-local-glass]{isolation:isolate;scale:var(--local-press,1);}
+html body [data-local-glass]>.local-glass-canvas{position:absolute!important;display:block!important;pointer-events:none!important;z-index:-1!important;margin:0!important;padding:0!important;border:0!important;max-width:none!important;max-height:none!important;border-radius:inherit!important;visibility:hidden;}
+html body [data-local-glass][data-local-glass-ready]>.local-glass-canvas{visibility:visible;}
+html body [data-local-glass][data-local-glass-ready][data-glass-host]{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-color:transparent!important;}
+html body [data-theme="day"] [data-local-glass][data-local-glass-ready][data-glass-host]{background:transparent!important;}
+html body [data-local-glass]:not([data-local-glass-ready]){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:transparent!important;box-shadow:inset 0 2px 5px var(--glass-rim-highlight),inset 0 -2px 5px var(--glass-shine),0 5px 16px #0002!important;}
+/* Keep the fixed chrome readable rather than refracting moving text. */
+html body .site-header{backdrop-filter:blur(22px) saturate(125%)!important;-webkit-backdrop-filter:blur(22px) saturate(125%)!important;background:var(--glass-optical-chrome)!important;}
+@media(max-width:760px){html body .global-glass-nav.glass-card:not(.in-header){backdrop-filter:blur(24px) saturate(125%)!important;-webkit-backdrop-filter:blur(24px) saturate(125%)!important;background:var(--glass-optical-dock)!important;}}
+@media(prefers-reduced-motion:reduce){html body [data-local-glass]{scale:none!important;}}

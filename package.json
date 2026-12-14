@@ -5,5 +5,11 @@
   },
   "dependencies": {
     "redis": "^5.8.2"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "build": "tsc scripts/vendor/bilal/engine.ts --target ES2022 --module ES2022 --lib ES2022,DOM,DOM.Iterable --skipLibCheck --outDir scripts/vendor/bilal/build"
   }
 }
