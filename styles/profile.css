@@ -1,0 +1,8 @@
+/* Profile-only enhancements; existing glass renderer and navigation remain intact. */
+.home-page .profile-actions{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 12px}
+.home-page .profile-action{display:inline-flex;align-items:center;justify-content:space-between;gap:18px;min-height:48px;padding:12px 18px;border:1px solid var(--glass-rim,rgba(160,175,200,.5));border-radius:999px;color:var(--text,inherit);background:transparent;text-decoration:none;font-weight:650;transition:scale .35s cubic-bezier(.2,1.35,.4,1)}
+.home-page .profile-action:active{scale:1.025}.home-page .profile-action:focus-visible{outline:2px solid #829cf1;outline-offset:4px}
+.home-page .profile-atlas{display:block;position:relative;margin-top:18px;min-height:0;padding:24px;text-decoration:none}
+.home-page .profile-atlas .project-icon{margin:10px 0}.home-page .profile-atlas p{max-width:65ch}
+@media(max-width:600px){.home-page .profile-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.home-page .profile-action{width:100%;box-sizing:border-box}.home-page .profile-atlas{padding:20px}}
+@media(prefers-reduced-motion:reduce){.home-page .profile-action{transition:none}}
