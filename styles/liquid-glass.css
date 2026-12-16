@@ -452,3 +452,16 @@ html body :is(.global-more-menu a,.global-theme-options button,.site-header .hea
  border-color:rgba(232,242,255,.48)!important;
  box-shadow:inset 0 1px 1px #ffffff80,inset 0 -1px 2px #ffffff35,0 3px 8px #0002!important;
 }
+
+/* Colour-continuous crystal: no separate fill, tint or broad inset light band. */
+html body [data-local-glass][data-local-glass-ready][data-glass-host],
+html body[data-theme="day"] [data-local-glass][data-local-glass-ready][data-glass-host]{
+ background:transparent!important;
+ background-image:none!important;
+ border-color:rgba(230,241,255,.34)!important;
+ box-shadow:0 5px 18px rgba(0,0,0,.12)!important;
+}
+html body [data-local-glass][data-local-glass-ready][data-glass-host]::before,
+html body [data-local-glass][data-local-glass-ready][data-glass-host]::after{
+ background:none!important;box-shadow:none!important;
+}
