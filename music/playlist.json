@@ -1,14 +1,14 @@
 {
-  "version": 6,
+  "version": 7,
   "provider": "YouTube",
   "tracks": [
     {
       "url": "https://www.youtube.com/watch?v=We9h64kQcE4",
-      "title": null,
+      "title": "2 Phut Hon Funk",
       "artist": null,
       "album": null,
       "genre": [],
-      "metadataStatus": "credit not present in original playlist; verify before adding"
+      "metadataStatus": "Title visible in owner's embedded player screenshot; artist/album unverified"
     },
     {
       "url": "https://www.youtube.com/watch?v=TW0k-lKT-aE",

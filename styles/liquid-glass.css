@@ -465,3 +465,21 @@ html body [data-local-glass][data-local-glass-ready][data-glass-host]::before,
 html body [data-local-glass][data-local-glass-ready][data-glass-host]::after{
  background:none!important;box-shadow:none!important;
 }
+
+/* Calculator workspace: one optical shell, ordinary accessible controls inside. */
+html body.calculator-page :is(.lab-calculations,.homa2-resource,.lab-calc-result,.lab-calc-disclaimer,.lab-profile-index,.lab-calc-select){background:transparent!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0!important;}
+html body.calculator-page :is(.lab-calculations,.homa2-resource,.lab-calc-result,.lab-calc-disclaimer,.lab-profile-index)>.local-glass-canvas{display:none!important}
+html body.calculator-page .lab-calc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+html body.calculator-page :is(.glass-input,.glass-select){min-height:48px;border:1px solid #a0b5d44d!important;border-radius:13px!important;font-size:16px!important;width:100%;max-width:100%;min-width:0}
+html body.calculator-page .lab-calc-result{padding:16px!important;border:1px solid #a0b5d44d!important;border-radius:16px;background:rgba(100,150,200,.08)!important}
+html body.calculator-page .lab-calc-result .result-value{font-size:clamp(20px,4vw,32px);overflow-wrap:anywhere}
+html body.calculator-page .homa2-resource{margin:14px 0!important;font-size:13px}
+html body.calculator-page .homa2-resource[hidden]{display:none!important}
+html body.calculator-page .tool-actions{display:flex;flex-wrap:wrap;gap:10px}
+html body.calculator-page .tool-actions>*{flex:1 1 125px;min-height:44px}
+html body.calculator-page .lab-calc-sources{font-size:12px;line-height:1.7}
+@media(max-width:540px){html body.calculator-page .lab-calc-fields{grid-template-columns:1fr}}
+/* More: clear controls on a readable frosted sheet. */
+html body :is(.global-more-menu a,.global-theme-options button){background:transparent!important;box-shadow:inset 0 1px 2px #ffffff65,inset 0 -1px 2px #ffffff25!important;border-color:#e5f1ff55!important;border-radius:18px!important;}
+html body .global-more-menu.global-more-menu-glass{background:rgba(17,28,46,.82)!important;}
+html body[data-theme="day"] .global-more-menu.global-more-menu-glass{background:rgba(240,247,255,.88)!important;}

@@ -342,7 +342,7 @@ html body .unit-picker-sheet {
 </style>
 <link rel="stylesheet" href="/styles/liquid-glass.css">
 <script type="module" src="/scripts/liquid-glass-init.js"></script></head>
-<body>
+<body class="calculator-page">
 <script>
 (function(){
  var key='saif-theme-mode',mode='auto';
@@ -483,12 +483,12 @@ html body .unit-picker-sheet {
    <option value="globulin">Globulin · A/G ratio</option>
    <option value="sodium">Corrected sodium · Hyperglycaemia</option>
    <option value="osmolality">Calculated serum osmolality</option>
-   <option value="ldl">LDL-C · Friedewald</option><option value="nonhdl">Non-HDL cholesterol</option><option value="cholratio">Total cholesterol / HDL ratio</option><option value="deritis">AST / ALT · De Ritis ratio</option><option value="apri">APRI · AST / Platelet ratio index</option><option value="rratio">R ratio · Liver injury pattern</option>
+   <option value="ldl">LDL-C · Friedewald</option><option value="nonhdl">Non-HDL cholesterol</option><option value="cholratio">Total cholesterol / HDL ratio</option><option value="deritis">AST / ALT · De Ritis ratio</option><option value="apri">APRI · AST / Platelet ratio index</option><option value="rratio">R ratio · Liver injury pattern</option><option value="cbc">CBC indices</option><option value="anc">Absolute neutrophil count</option><option value="acr">Urine albumin / creatinine ratio</option><option value="retic">Corrected reticulocyte percentage</option><option value="qc_cv">QC coefficient of variation</option><option value="qc_z">QC standardized deviation</option><option value="dilution">Dilution C1V1 = C2V2</option><option value="ifcc">HbA1c NGSP to IFCC</option><option value="bmi">Body mass index (adult)</option><option value="bias">Analytical bias</option>
   </select>
  </div>
- <p class="result-meta lab-calc-description" id="lab-calc-description"></p><div class="homa2-resource info-glass glass-card"><h3>HOMA2 · Non-linear model</h3><p>HOMA2 is an iterative physiological model, not a HOMA1 shortcut. Oxford provides iHOMA2 for academic and non-commercial use under its academic licence. Use the official educational model and read its terms. This website does not mislabel a HOMA1 approximation as HOMA2.</p><a class="glass-button primary" href="https://www.phc.ox.ac.uk/research/resources/ihoma2" target="_blank" rel="noopener noreferrer">Oxford iHOMA2 · academic / non-commercial ↗</a> <a class="glass-button" href="https://www.rdm.ox.ac.uk/about/our-facilities-and-units/DTU/software/homa/faq" target="_blank" rel="noopener noreferrer">Published model and HOMA FAQ ↗</a></div>
+ <p class="result-meta lab-calc-description" id="lab-calc-description"></p><details class="homa2-resource info-glass"><summary>HOMA2 official model and limitations</summary><h3>HOMA2 · Non-linear model</h3><p>HOMA2 is an iterative physiological model, not a HOMA1 shortcut. Oxford provides iHOMA2 for academic and non-commercial use under its academic licence. Use the official educational model and read its terms. This website does not mislabel a HOMA1 approximation as HOMA2.</p><a class="glass-button primary" href="https://www.phc.ox.ac.uk/research/resources/ihoma2" target="_blank" rel="noopener noreferrer">Oxford iHOMA2 · academic / non-commercial ↗</a> <a class="glass-button" href="https://www.rdm.ox.ac.uk/about/our-facilities-and-units/DTU/software/homa/faq" target="_blank" rel="noopener noreferrer">Published model and HOMA FAQ ↗</a></details>
  <div class="lab-calc-fields" id="lab-calc-fields"></div>
- <div class="tool-actions"><button class="glass-button primary" id="lab-calc-run" type="button">Calculate result ↗</button><button class="glass-button" id="lab-calc-reset" type="button">Reset values</button></div>
+ <div class="tool-actions"><button type="button" class="glass-button" id="lab-calc-copy">Copy result</button><button class="glass-button primary" id="lab-calc-run" type="button">Calculate result ↗</button><button class="glass-button" id="lab-calc-reset" type="button">Reset values</button></div>
  <div class="convert-result lab-calc-result glass-card" aria-live="polite"><div class="result-label">CALCULATION RESULT</div><div class="result-value" id="lab-calc-result">—</div><div class="result-meta" id="lab-calc-formula">Select a calculation and enter the required values.</div></div>
  <p class="status-line" id="lab-calc-status" aria-live="polite">Calculations run locally in your browser.</p>
  <p class="lab-calc-disclaimer glass-card">Educational and laboratory calculation support only. Verify units, assay standardization, specimen timing and the applicable clinical guideline. Derived values do not establish a diagnosis or replace measured tests and professional interpretation.</p>
