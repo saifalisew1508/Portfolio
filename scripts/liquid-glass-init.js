@@ -15,36 +15,40 @@ import { initLocalGlass } from './local-glass.js';
     uniform vec3 colors[4];
     uniform float dim;
     uniform float contourStrength;
+    // Layered satin surfaces with asymmetric curved folds and directional light.
     void main(){
       vec2 uv=vec2(gl_FragCoord.x,resolution.y-gl_FragCoord.y)/resolution;
-      vec2 p=(uv-.5)*vec2(resolution.x/resolution.y,1.0);
-      float t=time*.095;
+      vec2 p=vec2((uv.x-.5)*clamp(resolution.x/resolution.y,.65,1.8),uv.y);
+      float t=time*.035;
       vec3 col=base;
-      float ambient=exp(-dot(p-vec2(.22,-.12),p-vec2(.22,-.12))*3.2);
-      col=mix(col,colors[0],ambient*.30);
       for(int i=0;i<4;i++){
         float k=float(i);
-        float x=p.x+.16;
-        float y=p.y + x*.46 + .12*sin(x*3.6+k*.83+t*.6)
-                  + .055*sin(x*7.0+k*.61-t*.35);
-        float d=y-(-.55+k*.35+.05*sin(t+k*1.7));
-        float broad=exp(-pow(d/(.19+k*.016),2.0));
-        float fold=exp(-pow((d+.055)/.045,2.0));
-        float ridge=exp(-pow((d+.079)/.010,2.0));
-        float shade=exp(-pow((d-.075)/.072,2.0));
-        col=mix(col,colors[i],broad*.46);
-        col=mix(col,base,shade*.28);
-        col=mix(col,colors[i],fold*.24);
-        col=mix(col,mix(colors[i],vec3(1.0),.30),ridge*contourStrength*.58);
+        float x=p.x;
+        float crest=.13+k*.275-.52*x+.26*x*x
+          +.105*sin(x*3.7+k*1.25+t)+.035*sin(x*7.0-k*.7+t*.6);
+        float d=p.y-crest;
+        float width=.22+.035*k;
+        float u=clamp(d/width,0.0,1.0);
+        float cover=smoothstep(-.003,.008,d)*(1.0-smoothstep(.80,1.0,u));
+        float light=exp(-u*6.5);
+        float shoulder=exp(-((u-.21)*(u-.21))/.018);
+        float shade=sin(u*3.14159);
+        vec3 fabric=mix(base,colors[i],.35+.60*shoulder);
+        fabric=mix(fabric,colors[i],light*.78);
+        fabric=mix(fabric,base,shade*.24);
+        float spec=exp(-abs(d-.008)*105.0);
+        fabric=mix(fabric,mix(colors[i],vec3(1.0),.38),spec*.62*contourStrength);
+        float thread=sin((p.x*.64+p.y*.92)*1050.0+sin(u*12.0)*2.0);
+        float crossThread=sin((p.x*.95-p.y*.32)*760.0);
+        fabric+=thread*crossThread*.013*cover;
+        col=mix(col,fabric,cover);
       }
-      float weave=sin((p.x+p.y*.32)*820.0)*sin((p.y-p.x*.18)*670.0);
-      col+=weave*.004;
       gl_FragColor=vec4(clamp(col*(1.0-dim),0.0,1.0),1.0);
     }
   `;
   const palettes = {
-    night: ['#080f22','#193b69','#294780','#5262a8','#293d78'],
-    day: ['#e8effb','#b7cde9','#9dbce7','#babee9','#d2e2f6']
+    night: ['#080f22','#285994','#374f9b','#5d52b0','#244c87'],
+    day: ['#edf3fc','#a4bfdf','#8faeda','#b6afe4','#bed8ef']
   };
 
   function rgb(hex) {
@@ -193,7 +197,7 @@ import { initLocalGlass } from './local-glass.js';
       if (gl.isContextLost()) return;
       viewportWidth = Math.max(1, backdrop.clientWidth);
       viewportHeight = Math.max(1, backdrop.clientHeight);
-      const scale = Math.min(0.9, Math.sqrt(460000 / (viewportWidth * viewportHeight)));
+      const scale = Math.min(1.5, Math.sqrt(950000 / (viewportWidth * viewportHeight)));
       const nextWidth = Math.max(1, Math.round(viewportWidth * scale));
       const nextHeight = Math.max(1, Math.round(viewportHeight * scale));
       if (canvas.width !== nextWidth) canvas.width = nextWidth;
