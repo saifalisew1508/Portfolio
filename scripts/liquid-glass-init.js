@@ -108,8 +108,69 @@ import { initLocalGlass } from './local-glass.js';
       }
       return col;
     }
+    // Additional original procedural scenes, all share the glass source canvas.
+    vec3 neonPanels(vec2 uv){
+      vec2 p=(uv-.5)*vec2(cssSize.x/cssSize.y,1.0);
+      vec3 col=mix(vec3(.035,.045,.09),vec3(.08,.14,.23),gauss(uv.x-.5,.55));
+      for(int i=0;i<12;i++){
+        float k=float(i),x=fract(k*.618);
+        vec2 q=p-vec2((x-.5)*cssSize.x/cssSize.y,.25*sin(x*5.0-1.0)+.20*sin(k*2.1)+.012*sin(time*.12+k));
+        float w=.045+fract(k*.37)*.12;
+        float d=roundBox(q,vec2(w,w*.8),.012);
+        vec3 ink=mix(vec3(.95,.035,.25),vec3(.04,.42,1.0),mod(k,2.0));
+        col+=ink*gauss(d,.035)*.10;
+        vec3 face=mix(vec3(.045,.065,.12),ink,clamp(.65-q.x/w*.45-q.y/w*.35,0.0,1.0)*.70);
+        col=mix(col,face,1.0-smoothstep(-.001,.001,d));
+        col=mix(col,ink,stroke(d,.001)*.70);
+      }
+      return clamp(col,0.0,1.0);
+    }
+    vec3 luminousWaves(vec2 uv){
+      float x=uv.x,y=uv.y;
+      vec3 col=mix(vec3(.035,.055,.19),vec3(.12,.075,.27),x);
+      for(int i=0;i<12;i++){
+        float k=float(i);
+        float c=.89-.40*pow(x,3.0)+.052*sin(x*10.0+k*.47+time*.13)+k*.009;
+        float d=y-c;
+        vec3 ink=mix(vec3(.08,.55,1.0),vec3(1.0,.10,.61),.5+.5*sin(k*1.8));
+        float fade=smoothstep(.13,.9,x);
+        col+=ink*(gauss(d,.0018)*.27+gauss(d,.022)*.035)*fade;
+      }
+      return clamp(col,0.0,1.0);
+    }
+    vec3 networkScene(vec2 uv){
+      vec2 p=(uv-.5)*vec2(cssSize.x/cssSize.y,1.0);
+      vec3 col=mix(vec3(.94,.97,.99),vec3(.77,.86,.92),.25*uv.x+.28*uv.y);
+      float a=0.0;
+      for(int i=0;i<20;i++){
+        float k=float(i);
+        vec2 v=vec2(-.48*cssSize.x/cssSize.y+fract(k*.618)*.43,fract(k*.371)-.5);
+        vec2 w=v+vec2(.12*sin(k*3.1),.19*cos(k*1.8));
+        v+=vec2(.006*sin(time*.18+k),.007*cos(time*.15+k));
+        vec2 e=w-v;
+        float h=clamp(dot(p-v,e)/max(dot(e,e),.00001),0.0,1.0);
+        a=max(a,stroke(length(p-v-e*h),.00045)*.37);
+        a=max(a,(1.0-smoothstep(.002,.005,length(p-v)))*.8);
+      }
+      return mix(col,vec3(.22,.43,.60),a*.68);
+    }
+    vec3 whiteRibbons(vec2 uv){
+      float x=uv.x,y=uv.y;
+      vec3 col=mix(vec3(.94,.97,1.0),vec3(.28,.52,.79),gauss(x-.94,.68)*gauss(y-.10,.63)*.88);
+      for(int i=0;i<9;i++){
+        float k=float(i);
+        float c=.63+.09*sin(x*5.7+k*.6+time*.09)-.18*pow(x,4.0)+k*.018;
+        float d=y-c;
+        col=mix(col,vec3(.96,.99,1.0),gauss(d,.022)*.13+stroke(d,.0005)*.30);
+      }
+      return col;
+    }
     void main(){
       vec2 uv=vec2(gl_FragCoord.x,resolution.y-gl_FragCoord.y)/resolution;
+      if(design>3.5&&design<4.5){gl_FragColor=vec4(neonPanels(uv),1.0);return;}
+      if(design>4.5&&design<5.5){gl_FragColor=vec4(luminousWaves(uv),1.0);return;}
+      if(design>5.5&&design<6.5){gl_FragColor=vec4(networkScene(uv),1.0);return;}
+      if(design>6.5&&design<7.5){gl_FragColor=vec4(whiteRibbons(uv),1.0);return;}
       if(design<.5){gl_FragColor=vec4(vectorScene(uv),1.0);return;}
       if(design<1.5){gl_FragColor=vec4(circuitScene(uv),1.0);return;}
       if(design<2.5){gl_FragColor=vec4(tileScene(uv),1.0);return;}
@@ -142,6 +203,8 @@ import { initLocalGlass } from './local-glass.js';
     day: ['#edf3fc','#b4cdef','#98b9ed','#dfe6ff','#b3afe6']
   };
 
+  function rotationDay(ms){return Math.floor((ms-90*60000)/86400000);}
+  function desktopDesign(ms,theme){const pool=theme==='day'?[2,6,7,1,0]:[3,2,4,5,0];const day=rotationDay(ms);return pool[((day%pool.length)+pool.length)%pool.length];}
   function rgb(hex) {
     return hex.slice(1).match(/../g).map(channel => parseInt(channel, 16) / 255);
   }
@@ -235,10 +298,11 @@ import { initLocalGlass } from './local-glass.js';
       }
       gl.uniform1f(time, motion.matches ? 0 : elapsed / 1000);
       const mobile=matchMedia('(max-width: 767px), (pointer: coarse) and (max-width: 1024px)').matches;
-      const automatic=mobile?(theme==='day'?1:0):(theme==='day'?2:3);
+      const automatic=mobile?(theme==='day'?1:0):desktopDesign(Date.now(),theme);
       const manual=window.PortfolioBackgroundStyle;
-      const selected=Number.isInteger(manual)&&manual>=0&&manual<=3?manual:automatic;
+      const selected=Number.isInteger(manual)&&manual>=0&&manual<=7?manual:automatic;
       gl.uniform1f(design,selected);
+      if(backdrop.dataset.backgroundDesign!==String(selected))backdrop.dataset.backgroundDesign=String(selected);
       gl.uniform1f(daylight,theme==='day'?1:0);
       gl.uniform2f(cssSize,viewportWidth,viewportHeight);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -346,6 +410,11 @@ import { initLocalGlass } from './local-glass.js';
       schedule();
     }).observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });
     document.addEventListener('portfolio-background-change',()=>{sceneDirty=true;schedule();});
+    let rotationTimer=0;
+    function checkRotation(){clearTimeout(rotationTimer);sceneDirty=true;schedule();const now=Date.now();rotationTimer=setTimeout(checkRotation,(rotationDay(now)+1)*86400000+90*60000-now+50);}
+    checkRotation();
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRotation();});
+    window.addEventListener('pageshow',checkRotation);
     motion.addEventListener('change', updatePlayback);
     document.addEventListener('visibilitychange', updatePlayback);
     window.addEventListener('pagehide', stop);
