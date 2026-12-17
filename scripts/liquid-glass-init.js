@@ -71,6 +71,25 @@ import { initLocalGlass } from './local-glass.js';
       return mix(col,mix(colors[2],colors[1],daylight),a*.68);
     }
     vec3 tileScene(vec2 uv){
+      if(daylight>.5){
+        vec2 p=(uv-.5)*vec2(cssSize.x/cssSize.y,1.0);
+        vec3 col=mix(vec3(.94,.97,.99),vec3(.77,.85,.91),.35*uv.y+.25*uv.x);
+        for(int i=0;i<16;i++){
+          float k=float(i),side=mod(k,2.0);
+          vec2 anchor=vec2(mix(-.42,.42,side)*cssSize.x/cssSize.y,.48-fract(k*.618)*.96);
+          anchor.x+=sin(k*2.3+time*.045)*.075;
+          float size=.032+fract(k*.37)*.083;
+          vec2 q=p-anchor;
+          float aa=.8/resolution.y;
+          float shadow=roundBox(q-vec2(.009,.012),vec2(size),.006);
+          col=mix(col,vec3(.49,.65,.77),.17*exp(-max(shadow,0.0)*95.0));
+          float d=roundBox(q,vec2(size),.006);
+          vec3 ink=mix(vec3(.83,.91,.96),vec3(.99,1.0,1.0),fract(k*.43));
+          col=mix(col,ink,(1.0-smoothstep(-aa,aa,d))*(.62+.24*fract(k*.71)));
+          col=mix(col,vec3(1.0),stroke(d,.0005)*.42);
+        }
+        return col;
+      }
       vec2 p=(uv-.5)*vec2(cssSize.x/cssSize.y,1.0);
       vec3 col=mix(base,colors[0],.18*gauss(uv.x-.7,.5));
       for(int i=0;i<13;i++){
@@ -215,7 +234,11 @@ import { initLocalGlass } from './local-glass.js';
         gl.uniform1f(contourStrength, theme === 'day' ? 0.48 : 0.78);
       }
       gl.uniform1f(time, motion.matches ? 0 : elapsed / 1000);
-      gl.uniform1f(design,Math.max(0,Math.min(3,Number(window.PortfolioBackgroundStyle)||0)));
+      const mobile=matchMedia('(max-width: 767px), (pointer: coarse) and (max-width: 1024px)').matches;
+      const automatic=mobile?(theme==='day'?1:0):(theme==='day'?2:3);
+      const manual=window.PortfolioBackgroundStyle;
+      const selected=Number.isInteger(manual)&&manual>=0&&manual<=3?manual:automatic;
+      gl.uniform1f(design,selected);
       gl.uniform1f(daylight,theme==='day'?1:0);
       gl.uniform2f(cssSize,viewportWidth,viewportHeight);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
