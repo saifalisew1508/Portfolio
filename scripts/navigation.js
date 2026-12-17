@@ -63,6 +63,8 @@
 
   (document.getElementById('site-glass-scene') || document.body).appendChild(nav);
 
+  // Local studio is an opt-in personal preview, never server authorization.
+  var studioScript=document.createElement('script');studioScript.src='/scripts/owner-studio.js';document.head.appendChild(studioScript);
   var lens = nav.querySelector('.global-nav-lens');
   var items = Array.from(nav.querySelectorAll('.global-nav-item'));
   var more = nav.querySelector('.global-nav-more');
