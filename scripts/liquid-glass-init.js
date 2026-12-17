@@ -15,40 +15,53 @@ import { initLocalGlass } from './local-glass.js';
     uniform vec3 colors[4];
     uniform float dim;
     uniform float contourStrength;
-    // Layered satin surfaces with asymmetric curved folds and directional light.
+    // Reference composition: sweeping blue mesh ribbons, open navy center.
+    // Coordinates are normalized to the viewport, not to page scroll.
+    float gauss(float x,float w){return exp(-x*x/(w*w));}
+    vec3 ribbon(vec3 col,vec3 ink,vec3 edge,vec2 uv,float crest,float width,float side,float intensity,float phase){
+      float d=(uv.y-crest)*side;
+      float u=d/width;
+      float mask=smoothstep(-.0015,.0025,d)*(1.0-smoothstep(.62,1.0,u));
+      float fold=gauss(u-.18,.24);
+      float rim=gauss(d-.0018,.0035);
+      float halo=gauss(d,.035);
+      float weave=sin(uv.x*950.0+u*52.0+phase)*sin(uv.y*1200.0-u*37.0);
+      float threads=sin(uv.x*1300.0+uv.y*580.0+u*80.0);
+      vec3 surface=mix(base,ink,.25+.58*fold);
+      surface=mix(surface,edge,rim*.72);
+      surface+=ink*(weave*.045+threads*.018)*fold;
+      col=mix(col,edge,halo*.12*intensity);
+      return mix(col,surface,mask*intensity);
+    }
     void main(){
       vec2 uv=vec2(gl_FragCoord.x,resolution.y-gl_FragCoord.y)/resolution;
-      vec2 p=vec2((uv.x-.5)*clamp(resolution.x/resolution.y,.65,1.8),uv.y);
-      float t=time*.035;
+      float x=uv.x;
+      float y=uv.y;
+      float t=time*.075;
+      float drift=.008*sin(t);
       vec3 col=base;
-      for(int i=0;i<4;i++){
-        float k=float(i);
-        float x=p.x;
-        float crest=.13+k*.275-.52*x+.26*x*x
-          +.105*sin(x*3.7+k*1.25+t)+.035*sin(x*7.0-k*.7+t*.6);
-        float d=p.y-crest;
-        float width=.22+.035*k;
-        float u=clamp(d/width,0.0,1.0);
-        float cover=smoothstep(-.003,.008,d)*(1.0-smoothstep(.80,1.0,u));
-        float light=exp(-u*6.5);
-        float shoulder=exp(-((u-.21)*(u-.21))/.018);
-        float shade=sin(u*3.14159);
-        vec3 fabric=mix(base,colors[i],.35+.60*shoulder);
-        fabric=mix(fabric,colors[i],light*.78);
-        fabric=mix(fabric,base,shade*.24);
-        float spec=exp(-abs(d-.008)*105.0);
-        fabric=mix(fabric,mix(colors[i],vec3(1.0),.38),spec*.62*contourStrength);
-        float thread=sin((p.x*.64+p.y*.92)*1050.0+sin(u*12.0)*2.0);
-        float crossThread=sin((p.x*.95-p.y*.32)*760.0);
-        fabric+=thread*crossThread*.013*cover;
-        col=mix(col,fabric,cover);
-      }
+      col=mix(col,colors[0],.24*gauss(x-.16,.5)*gauss(y-.20,.45));
+      col=mix(col,colors[1],.15*gauss(x-.90,.35)*gauss(y-.16,.23));
+      // Upper-right sweeping folds; broad dark central reading area.
+      float c1=.39-.10*x-.23*x*x+drift;
+      float c2=.49-.22*x-.095*x*x+.006*sin(t+.8);
+      float c3=.31+.08*x-.31*x*x+.007*sin(t+1.8);
+      col=ribbon(col,colors[1],colors[2],uv,c3,.18,-1.0,.86,0.0);
+      col=ribbon(col,colors[0],colors[2],uv,c1,.19,-1.0,.93,1.7);
+      col=ribbon(col,colors[0],colors[1],uv,c2,.16,-1.0,.69,2.2);
+      // Lower sweeping ribbons enter from opposite corners.
+      float c4=.82-.05*x-.22*x*x+.008*sin(t+2.1);
+      float c5=.73+.32*x-.11*x*x+.007*sin(t+3.0);
+      float c6=.95-.19*x+.09*x*x+.005*sin(t+4.0);
+      col=ribbon(col,colors[3],colors[2],uv,c4,.19,1.0,.93,3.0);
+      col=ribbon(col,colors[1],colors[2],uv,c5,.13,1.0,.80,4.0);
+      col=ribbon(col,colors[0],colors[1],uv,c6,.15,-1.0,.65,5.0);
       gl_FragColor=vec4(clamp(col*(1.0-dim),0.0,1.0),1.0);
     }
   `;
   const palettes = {
-    night: ['#080f22','#285994','#374f9b','#5d52b0','#244c87'],
-    day: ['#edf3fc','#a4bfdf','#8faeda','#b6afe4','#bed8ef']
+    night: ['#081628','#193b75','#315dbe','#858cff','#3836aa'],
+    day: ['#edf3fc','#b4cdef','#98b9ed','#dfe6ff','#b3afe6']
   };
 
   function rgb(hex) {
@@ -138,7 +151,7 @@ import { initLocalGlass } from './local-glass.js';
         const [baseColor, ...palette] = palettes[theme];
         gl.uniform3fv(base, rgb(baseColor));
         gl.uniform3fv(colors, palette.flatMap(rgb));
-        gl.uniform1f(dim, theme === 'day' ? 0 : 0.025);
+        gl.uniform1f(dim, theme === 'day' ? 0 : 0.01);
         gl.uniform1f(contourStrength, theme === 'day' ? 0.48 : 0.78);
       }
       gl.uniform1f(time, motion.matches ? 0 : elapsed / 1000);
@@ -197,7 +210,7 @@ import { initLocalGlass } from './local-glass.js';
       if (gl.isContextLost()) return;
       viewportWidth = Math.max(1, backdrop.clientWidth);
       viewportHeight = Math.max(1, backdrop.clientHeight);
-      const scale = Math.min(1.5, Math.sqrt(950000 / (viewportWidth * viewportHeight)));
+      const scale = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2100000 / (viewportWidth * viewportHeight)));
       const nextWidth = Math.max(1, Math.round(viewportWidth * scale));
       const nextHeight = Math.max(1, Math.round(viewportHeight * scale));
       if (canvas.width !== nextWidth) canvas.width = nextWidth;

@@ -509,3 +509,7 @@ html body [data-local-glass][data-local-glass-ready][data-glass-host]::before,ht
 html body .site-backdrop{background:linear-gradient(145deg,#080f22 10%,#193b69 29%,#0c172e 40%,#344778 64%,#101a34 82%,#293d78)!important;}
 html body[data-theme="day"] .site-backdrop{background:linear-gradient(145deg,#e8effb 10%,#b7cde9 29%,#e2eafa 40%,#babee9 64%,#edf3ff 82%,#b8cfea)!important;}
 html body .site-backdrop:before,html body .site-backdrop:after{background:none!important;box-shadow:none!important;}
+
+/* Matching reference-inspired static fallback when WebGL is unavailable. */
+html body .site-backdrop{background:radial-gradient(ellipse at 92% 12%,#304f9d55,transparent 31%),radial-gradient(ellipse at 87% 72%,#6050bd66,transparent 27%),linear-gradient(153deg,#081628 25%,#102441 36%,#081628 38%,#081628 64%,#263d7a 75%,#081628 79%)!important;}
+html body[data-theme="day"] .site-backdrop{background:radial-gradient(ellipse at 92% 12%,#98b9ed88,transparent 31%),radial-gradient(ellipse at 87% 72%,#b3afe688,transparent 27%),linear-gradient(153deg,#edf3fc 25%,#b4cdef 36%,#edf3fc 38%,#edf3fc 64%,#b3afe6 75%,#edf3fc 79%)!important;}
