@@ -504,3 +504,8 @@ html.studio-custom-font body main :is(h1,h2,h3,p):not(.learn-entry *){font-famil
 /* One continuous optical material. No independent inset fill or mask. */
 html body [data-local-glass][data-local-glass-ready][data-glass-host],html body[data-theme="day"] [data-local-glass][data-local-glass-ready][data-glass-host]{background:transparent!important;background-image:none!important;border-color:rgba(225,239,255,.19)!important;box-shadow:0 4px 12px rgba(0,0,0,.10)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
 html body [data-local-glass][data-local-glass-ready][data-glass-host]::before,html body [data-local-glass][data-local-glass-ready][data-glass-host]::after{background:none!important;box-shadow:none!important;}
+
+/* Blue Waves fallback, only visible when the live GPU scene is unavailable. */
+html body .site-backdrop{background:linear-gradient(145deg,#080f22 10%,#193b69 29%,#0c172e 40%,#344778 64%,#101a34 82%,#293d78)!important;}
+html body[data-theme="day"] .site-backdrop{background:linear-gradient(145deg,#e8effb 10%,#b7cde9 29%,#e2eafa 40%,#babee9 64%,#edf3ff 82%,#b8cfea)!important;}
+html body .site-backdrop:before,html body .site-backdrop:after{background:none!important;box-shadow:none!important;}

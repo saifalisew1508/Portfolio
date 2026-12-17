@@ -6,9 +6,8 @@ import { initLocalGlass } from './local-glass.js';
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const backdrop = document.querySelector('.site-backdrop');
 
-  // Aurora shader adapted from Zerowing's MIT-licensed renderer.
-  // See licenses/zerowing-liquid-glass-MIT.txt.
-  const aurora = `
+  // Blue Waves: original procedural satin-like ribbons, shared with optical glass.
+  const waves = `
     precision highp float;
     uniform vec2 resolution;
     uniform float time;
@@ -16,61 +15,36 @@ import { initLocalGlass } from './local-glass.js';
     uniform vec3 colors[4];
     uniform float dim;
     uniform float contourStrength;
-
-    float hash(vec2 p) {
-      return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-    }
-
-    float noise(vec2 p) {
-      vec2 i = floor(p);
-      vec2 f = fract(p);
-      f = f * f * (3.0 - 2.0 * f);
-      return mix(
-        mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
-        mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
-        f.y
-      );
-    }
-
-    float fbm(vec2 p) {
-      float value = 0.0;
-      float amplitude = 0.5;
-      for (int i = 0; i < 4; i++) {
-        value += amplitude * noise(p);
-        p = p * 2.03 + 11.7;
-        amplitude *= 0.5;
+    void main(){
+      vec2 uv=vec2(gl_FragCoord.x,resolution.y-gl_FragCoord.y)/resolution;
+      vec2 p=(uv-.5)*vec2(resolution.x/resolution.y,1.0);
+      float t=time*.095;
+      vec3 col=base;
+      float ambient=exp(-dot(p-vec2(.22,-.12),p-vec2(.22,-.12))*3.2);
+      col=mix(col,colors[0],ambient*.30);
+      for(int i=0;i<4;i++){
+        float k=float(i);
+        float x=p.x+.16;
+        float y=p.y + x*.46 + .12*sin(x*3.6+k*.83+t*.6)
+                  + .055*sin(x*7.0+k*.61-t*.35);
+        float d=y-(-.55+k*.35+.05*sin(t+k*1.7));
+        float broad=exp(-pow(d/(.19+k*.016),2.0));
+        float fold=exp(-pow((d+.055)/.045,2.0));
+        float ridge=exp(-pow((d+.079)/.010,2.0));
+        float shade=exp(-pow((d-.075)/.072,2.0));
+        col=mix(col,colors[i],broad*.46);
+        col=mix(col,base,shade*.28);
+        col=mix(col,colors[i],fold*.24);
+        col=mix(col,mix(colors[i],vec3(1.0),.30),ridge*contourStrength*.58);
       }
-      return value;
-    }
-
-    void main() {
-      vec2 pixel = vec2(gl_FragCoord.x, resolution.y - gl_FragCoord.y);
-      vec2 q = pixel / max(resolution.x, resolution.y) * 2.4;
-      float t = time * 0.045;
-      vec2 warp = vec2(fbm(q + vec2(t, -t * 0.7)), fbm(q + vec2(-t * 0.6, t) + 5.2));
-      vec2 p = q + warp * 1.35;
-      vec3 color = base;
-      for (int i = 0; i < 4; i++) {
-        float index = float(i);
-        vec2 center = vec2(
-          0.6 + 1.1 * sin(t * (1.0 + index * 0.37) + index * 1.9),
-          0.55 + 0.75 * cos(t * (0.8 + index * 0.29) + index * 2.6)
-        );
-        center *= max(resolution / resolution.yx, vec2(1.0)) * 1.2;
-        float reach = exp(-dot(p - center, p - center) * 1.15);
-        color = mix(color, colors[i], clamp(reach * 1.25, 0.0, 1.0));
-      }
-      float height = fbm(p * 1.6 + t);
-      float lines = abs(fract(height * 14.0) - 0.5);
-      float line = 1.0 - smoothstep(0.0, 0.07, lines);
-      color = mix(color, color * 1.35 + 0.06, line * contourStrength);
-      gl_FragColor = vec4(color * (1.0 - dim), 1.0);
+      float weave=sin((p.x+p.y*.32)*820.0)*sin((p.y-p.x*.18)*670.0);
+      col+=weave*.004;
+      gl_FragColor=vec4(clamp(col*(1.0-dim),0.0,1.0),1.0);
     }
   `;
-
   const palettes = {
-    night: ['#10172c', '#285c88', '#416eb2', '#6869ba', '#24748a'],
-    day: ['#e8f2ff', '#cadcf8', '#bad8fa', '#d4cdf5', '#b7e1ef']
+    night: ['#080f22','#193b69','#294780','#5262a8','#293d78'],
+    day: ['#e8effb','#b7cde9','#9dbce7','#babee9','#d2e2f6']
   };
 
   function rgb(hex) {
@@ -111,7 +85,7 @@ import { initLocalGlass } from './local-glass.js';
       gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
     }
 
-    const program = createProgram(aurora);
+    const program = createProgram(waves);
     if (!program) return;
     const optics = null;
     // Copy the completed frame immediately, before the browser composites/clears it.
@@ -160,8 +134,8 @@ import { initLocalGlass } from './local-glass.js';
         const [baseColor, ...palette] = palettes[theme];
         gl.uniform3fv(base, rgb(baseColor));
         gl.uniform3fv(colors, palette.flatMap(rgb));
-        gl.uniform1f(dim, theme === 'day' ? 0 : 0.12);
-        gl.uniform1f(contourStrength, theme === 'day' ? 0.20 : 0.46);
+        gl.uniform1f(dim, theme === 'day' ? 0 : 0.025);
+        gl.uniform1f(contourStrength, theme === 'day' ? 0.48 : 0.78);
       }
       gl.uniform1f(time, motion.matches ? 0 : elapsed / 1000);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
