@@ -1,4 +1,5 @@
 import { initLocalGlass } from './local-glass.js';
+import { createParticleScene } from './particle-scenes.js';
 
 (() => {
   'use strict';
@@ -204,7 +205,7 @@ import { initLocalGlass } from './local-glass.js';
   };
 
   function rotationDay(ms){return Math.floor((ms-90*60000)/86400000);}
-  function desktopDesign(ms,theme){const pool=theme==='day'?[2,6,7,1,0]:[3,2,4,5,0];const day=rotationDay(ms);return pool[((day%pool.length)+pool.length)%pool.length];}
+  function desktopDesign(ms,theme){const day=rotationDay(ms);return 8+((day%10)+10)%10;}
   function rgb(hex) {
     return hex.slice(1).match(/../g).map(channel => parseInt(channel, 16) / 255);
   }
@@ -246,6 +247,9 @@ import { initLocalGlass } from './local-glass.js';
     const program = createProgram(waves);
     if (!program) return;
     const optics = null;
+    const particles=createParticleScene();
+    const particleTexture=gl.createTexture();
+    const particleProgram=createProgram('precision mediump float; uniform sampler2D image; uniform vec2 resolution; void main(){gl_FragColor=texture2D(image,gl_FragCoord.xy/resolution);}');
     // Copy the completed frame immediately, before the browser composites/clears it.
     const sample = document.createElement('canvas');
     const sampleCtx = sample.getContext('2d', {alpha:false});
@@ -298,13 +302,17 @@ import { initLocalGlass } from './local-glass.js';
       }
       gl.uniform1f(time, motion.matches ? 0 : elapsed / 1000);
       const mobile=matchMedia('(max-width: 767px), (pointer: coarse) and (max-width: 1024px)').matches;
-      const automatic=mobile?(theme==='day'?1:0):desktopDesign(Date.now(),theme);
+      const automatic=desktopDesign(Date.now(),theme);
       const manual=window.PortfolioBackgroundStyle;
-      const selected=Number.isInteger(manual)&&manual>=0&&manual<=7?manual:automatic;
+      const selected=Number.isInteger(manual)&&manual>=0&&manual<=17?manual:automatic;
       gl.uniform1f(design,selected);
       if(backdrop.dataset.backgroundDesign!==String(selected))backdrop.dataset.backgroundDesign=String(selected);
       gl.uniform1f(daylight,theme==='day'?1:0);
       gl.uniform2f(cssSize,viewportWidth,viewportHeight);
+      if(selected>=8&&particleProgram){
+        const image=particles.draw(selected,canvas.width,canvas.height,viewportWidth,viewportHeight,motion.matches?0:elapsed/1000,theme==='day',motion.matches);
+        useProgram(particleProgram);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,particleTexture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.uniform1i(gl.getUniformLocation(particleProgram,'image'),0);gl.uniform2f(gl.getUniformLocation(particleProgram,'resolution'),canvas.width,canvas.height);
+      }
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (sampleCtx) {
         if (sample.width !== canvas.width || sample.height !== canvas.height) {
