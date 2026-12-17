@@ -1,0 +1,7 @@
+// Same-origin metadata proxy; only the fixed public playlist IDs are accepted.
+const allowed=new Set(["We9h64kQcE4","TW0k-lKT-aE","Vv4BFhxgy2g","mCFQ5m4hEYo","T321Nk2c1sw","Y3z_aXwuvmg","A-5bx-l3Kn8","ZzDI5IjFh04","w-sQRS-Lc9k","317RHaFF7Xk","7pmUQJ5KAlU","mVB9UeHFGl0","Bmc2IKa6XsM","jqbSVBS1x0w","VXaq77GiyEo","v4d5uzrxFgs","yahUpxNPK98","Pnq1_3BXIqA","46Fqf87JPgw","FLfb1Niu5iU"]);
+module.exports=async function(req,res){
+ if(req.method!=='GET'){res.setHeader('Allow','GET');return res.status(405).json({error:'GET required'});}
+ const id=req.query.id;if(typeof id!=='string'||!allowed.has(id))return res.status(400).json({error:'Unknown video'});
+ try{const url=new URL('https://www.youtube.com/oembed');url.searchParams.set('url','https://www.youtube.com/watch?v='+id);url.searchParams.set('format','json');const r=await fetch(url,{signal:AbortSignal.timeout(6000)});if(!r.ok)return res.status(502).json({error:'Metadata unavailable'});const d=await r.json();res.setHeader('Cache-Control','public, s-maxage=86400, stale-while-revalidate=604800');return res.status(200).json({title:typeof d.title==='string'?d.title:'',channel:typeof d.author_name==='string'?d.author_name:''});}catch{return res.status(502).json({error:'Metadata temporarily unavailable'});}
+};

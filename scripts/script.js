@@ -78,7 +78,8 @@ const createPlayer=()=>{const mount=$('#youtube-player');if(!apiReady||player||!
  onError:e=>setMusicStatus('This video cannot be embedded (YouTube error '+e.data+'). Choose another track.')
  }});};
 window.onYouTubeIframeAPIReady=()=>{apiReady=true;createPlayer();};
-const renderTracks=()=>{if(!list)return;list.replaceChildren();tracks.forEach((track,i)=>{const b=document.createElement('button');b.type='button';b.className='music-track';b.setAttribute('aria-label','Play track '+(i+1));const n=document.createElement('span');n.className='track-index';n.textContent=String(i+1).padStart(2,'0');const d=document.createElement('span');d.className='track-details';const strong=document.createElement('strong');strong.textContent=track.title||'Track '+String(i+1).padStart(2,'0');const small=document.createElement('small');small.textContent=[track.artist||'Artist unavailable',track.album||'Album not listed',(track.genre||[]).join(', ')||'Genre unavailable'].filter(Boolean).join(' · ');d.append(strong,small);const action=document.createElement('span');action.className='track-state';action.textContent='▶';b.append(n,d,action);b.addEventListener('click',()=>playTrack(i));list.append(b);});markTrack();};
+const renderTracks=()=>{if(!list)return;list.replaceChildren();tracks.forEach((track,i)=>{const b=document.createElement('button');b.type='button';b.className='music-track';b.setAttribute('aria-label','Play track '+(i+1));const n=document.createElement('span');n.className='track-index';n.textContent=String(i+1).padStart(2,'0');const d=document.createElement('span');d.className='track-details';const strong=document.createElement('strong');strong.textContent=track.title||'Track '+String(i+1).padStart(2,'0');const small=document.createElement('small');small.textContent=[track.artist||track.channel||'',track.album||'',(track.genre||[]).join(', ')].filter(Boolean).join(' · ');d.append(strong,small);const action=document.createElement('span');action.className='track-state';action.textContent='▶';b.append(n,d,action);b.addEventListener('click',()=>playTrack(i));list.append(b);});markTrack();};
+const hydrateMetadata=async()=>{const queue=tracks.slice();let cursor=0;async function worker(){while(cursor<queue.length){const t=queue[cursor++];try{const r=await fetch('/api/music-metadata?id='+encodeURIComponent(t.id));if(!r.ok)continue;const d=await r.json();if(d.title&&!t.title)t.title=d.title;if(d.channel)t.channel=d.channel;renderTracks();}catch{}}}await Promise.all([worker(),worker(),worker()]);};
 const loadPlaylist=async()=>{
  if(!list)return;
  const sources=[new URL('/music/playlist.json',location.origin).href];
@@ -99,12 +100,12 @@ const loadPlaylist=async()=>{
     const url=new URL(track.url);
     if(!['youtube.com','www.youtube.com','m.youtube.com','youtu.be'].includes(url.hostname))return null;
     const id=url.hostname==='youtu.be'?url.pathname.split('/')[1]:(url.searchParams.get('v')||url.pathname.match(/\/embed\/([^/]+)/)?.[1]);
-    return id&&/^[A-Za-z0-9_-]{11}$/.test(id)?{id,title:typeof track.title==='string'?track.title:'',artist:typeof track.artist==='string'?track.artist:'',album:typeof track.album==='string'?track.album:'',genre:Array.isArray(track.genre)?track.genre:[],metadataStatus:track.metadataStatus||''}:null;
+    return id&&/^[A-Za-z0-9_-]{11}$/.test(id)?{id,title:typeof track.title==='string'?track.title:'',artist:typeof track.artist==='string'?track.artist:'',channel:typeof track.channel==='string'?track.channel:'',album:typeof track.album==='string'?track.album:'',genre:Array.isArray(track.genre)?track.genre:[],metadataStatus:track.metadataStatus||''}:null;
    }catch(_){return null;}
   }).filter(Boolean);
   if(!tracks.length)throw new Error('Playlist loaded, but contains no valid YouTube video IDs');
   if(count)count.textContent=String(tracks.length).padStart(2,'0')+' TRACKS';
-  renderTracks();setMusicStatus('Playlist loaded. Choose a track to play.');
+  renderTracks();setMusicStatus('Playlist loaded. Choose a track to play.');hydrateMetadata();
   createPlayer();
  }catch(err){
   if(count)count.textContent='LIBRARY UNAVAILABLE';

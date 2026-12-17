@@ -17,7 +17,7 @@ export function initLocalGlass(){
  const views=new Map(),reduced=matchMedia('(prefers-reduced-motion: reduce)');let raf=0,last=0,dirty=true,source=null,dead=false;
  const io=new IntersectionObserver(es=>{for(const e of es){const v=views.get(e.target);if(v){v.visible=e.isIntersecting;if(!v.visible){v.host.removeAttribute('data-local-glass-ready');v.canvas.width=v.canvas.height=1;}}}dirty=true;wake();},{rootMargin:'30px'});
  const ro=new ResizeObserver(()=>{dirty=true;wake();});
- function attach(host){if(views.has(host)||host.matches(chrome)||host.closest(chrome+',dialog,#ludo-panel'))return;
+ function attach(host){if(views.has(host)||host.matches(chrome)||host.closest(chrome+',dialog,#ludo-panel,.calculator-page .calc-keys,.calculator-page .calc-display,.calculator-page .lab-calculations,.calculator-page .virtual-keypad')||host.matches('.calculator-page .nav-card,.calculator-page .tool-panel .glass-card'))return;
  const c=document.createElement('canvas');c.className='local-glass-canvas';c.setAttribute('aria-hidden','true');const ctx=c.getContext('2d');if(!ctx)return;
  if(getComputedStyle(host).position==='static')host.style.position='relative';
  host.dataset.localGlass='';host.dataset.glassHost='';host.prepend(c);views.set(host,{host,canvas:c,ctx,visible:false});io.observe(host);ro.observe(host);}

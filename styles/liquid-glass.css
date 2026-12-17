@@ -483,3 +483,16 @@ html body.calculator-page .lab-calc-sources{font-size:12px;line-height:1.7}
 html body :is(.global-more-menu a,.global-theme-options button){background:transparent!important;box-shadow:inset 0 1px 2px #ffffff65,inset 0 -1px 2px #ffffff25!important;border-color:#e5f1ff55!important;border-radius:18px!important;}
 html body .global-more-menu.global-more-menu-glass{background:rgba(17,28,46,.82)!important;}
 html body[data-theme="day"] .global-more-menu.global-more-menu-glass{background:rgba(240,247,255,.88)!important;}
+
+/* Calculator: single material per key, not a bright inset island plus a refracted rim. */
+html body.calculator-page :is(.calc-keys button,.nav-card,.virtual-keypad-grid button){
+ background:rgba(115,145,190,.09)!important;background-image:none!important;border:1px solid rgba(200,220,244,.42)!important;
+ box-shadow:inset 0 1px 1px #ffffff55,0 2px 5px #0001!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:var(--text)!important;
+}
+html body.calculator-page :is(.calc-keys button,.nav-card,.virtual-keypad-grid button)::before,
+html body.calculator-page :is(.calc-keys button,.nav-card,.virtual-keypad-grid button)::after{background:none!important;box-shadow:none!important}
+html body.calculator-page .calc-keys button.equal{background:#5369c6!important;color:#fff!important}
+html body.calculator-page :is(.calc-keys button,.nav-card)>.local-glass-canvas{display:none!important}
+html body.calculator-page[data-theme="day"] :is(.calc-keys button,.nav-card,.virtual-keypad-grid button){background:rgba(255,255,255,.10)!important;border-color:#7794b866!important;color:#172c45!important}
+html body.calculator-page[data-theme="day"] .calc-keys button.equal{background:#5369c6!important;color:#fff!important}
