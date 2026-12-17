@@ -513,3 +513,6 @@ html body .site-backdrop:before,html body .site-backdrop:after{background:none!i
 /* Matching reference-inspired static fallback when WebGL is unavailable. */
 html body .site-backdrop{background:radial-gradient(ellipse at 92% 12%,#304f9d55,transparent 31%),radial-gradient(ellipse at 87% 72%,#6050bd66,transparent 27%),linear-gradient(153deg,#081628 25%,#102441 36%,#081628 38%,#081628 64%,#263d7a 75%,#081628 79%)!important;}
 html body[data-theme="day"] .site-backdrop{background:radial-gradient(ellipse at 92% 12%,#98b9ed88,transparent 31%),radial-gradient(ellipse at 87% 72%,#b3afe688,transparent 27%),linear-gradient(153deg,#edf3fc 25%,#b4cdef 36%,#edf3fc 38%,#edf3fc 64%,#b3afe6 75%,#edf3fc 79%)!important;}
+
+/* Procedural vector background fallback; no external image assets. */
+html body .site-backdrop{background:linear-gradient(155deg,#142c4f,#081628 70%)!important}html body[data-theme="day"] .site-backdrop{background:linear-gradient(155deg,#b4cdef,#edf3fc 75%)!important}

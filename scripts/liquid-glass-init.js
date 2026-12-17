@@ -15,6 +15,9 @@ import { initLocalGlass } from './local-glass.js';
     uniform vec3 colors[4];
     uniform float dim;
     uniform float contourStrength;
+    uniform float design;
+    uniform float daylight;
+    uniform vec2 cssSize;
     // Reference composition: sweeping blue mesh ribbons, open navy center.
     // Coordinates are normalized to the viewport, not to page scroll.
     float gauss(float x,float w){return exp(-x*x/(w*w));}
@@ -34,8 +37,63 @@ import { initLocalGlass } from './local-glass.js';
       col=mix(col,edge,halo*.035*intensity);
       return mix(col,surface,mask*intensity);
     }
+    float stroke(float d,float w){float aa=0.75/resolution.y;return 1.0-smoothstep(w,w+aa,abs(d));}
+    float roundBox(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.0))+min(max(q.x,q.y),0.0)-r;}
+    vec3 vectorScene(vec2 uv){
+      float x=uv.x,y=uv.y,t=time*.13;
+      vec3 bg=mix(base,colors[0],.35*(1.0-y));
+      bg=mix(bg,colors[3],.12*gauss(x-.95,.35)*gauss(y-.18,.3));
+      float a=0.0;
+      for(int i=0;i<34;i++){
+        float k=float(i)/33.0;
+        float c=.79-.20*x+.13*sin(x*3.9+k*1.25+t)+k*.21;
+        float d=.32-.22*x+.12*sin(x*4.5-k*1.5+t*.65)+k*.23;
+        a=max(a,stroke(y-c,.00022)*(.30+.65*gauss(x-.05,.52)));
+        a=max(a,stroke(y-d,.00022)*gauss(x-.97,.38)*.85);
+      }
+      vec3 ink=mix(colors[2],colors[1],daylight);
+      return mix(bg,ink,a*mix(.58,.42,daylight));
+    }
+    vec3 circuitScene(vec2 uv){
+      vec2 p=(uv-.5)*vec2(cssSize.x/cssSize.y,1.0);
+      vec3 col=mix(base,colors[0],.23*gauss(uv.x-.9,.45));
+      float a=0.0;
+      for(int i=0;i<18;i++){
+        float k=float(i),side=mod(k,2.0);
+        vec2 anchor=vec2(mix(-.48,.48,side)*cssSize.x/cssSize.y,.35-side*.70);
+        anchor+=vec2(sin(k*2.4),cos(k*1.7))*.17;
+        vec2 q=p-anchor;
+        q=mat2(.707,-.707,.707,.707)*q;
+        float d=roundBox(q,vec2(.045+mod(k,3.0)*.024,.10+mod(k,4.0)*.025),.024);
+        a=max(a,stroke(d,.00065)*.50);
+        a=max(a,(1.0-smoothstep(.0025,.004,length(q-vec2(.045+mod(k,3.0)*.024,0.0))))*.8);
+      }
+      return mix(col,mix(colors[2],colors[1],daylight),a*.68);
+    }
+    vec3 tileScene(vec2 uv){
+      vec2 p=(uv-.5)*vec2(cssSize.x/cssSize.y,1.0);
+      vec3 col=mix(base,colors[0],.18*gauss(uv.x-.7,.5));
+      for(int i=0;i<13;i++){
+        float k=float(i),side=mod(k,2.0);
+        vec2 anchor=vec2(mix(-.46,.46,side)*cssSize.x/cssSize.y,.46-fract(k*.618)*.92);
+        anchor.x+=sin(k*2.3+time*.09)*.065;
+        vec2 q=mat2(.707,-.707,.707,.707)*(p-anchor);
+        float size=.025+fract(k*.37)*.055;
+        float d=roundBox(q,vec2(size),.009);
+        float aa=.8/resolution.y;
+        vec3 ink=mix(vec3(.89,.12,.30),vec3(.04,.64,.87),mod(k,2.0));
+        ink=mix(ink,vec3(.91,.95,.99),daylight*.85);
+        col=mix(col,base,.24*gauss(max(d,0.0),.012));
+        col=mix(col,ink*(.85+.15*clamp(-q.y/size,0.0,1.0)),(1.0-smoothstep(-aa,aa,d))*.85);
+        col=mix(col,mix(ink,vec3(1.0),.5),stroke(d,.0005)*.45);
+      }
+      return col;
+    }
     void main(){
       vec2 uv=vec2(gl_FragCoord.x,resolution.y-gl_FragCoord.y)/resolution;
+      if(design<.5){gl_FragColor=vec4(vectorScene(uv),1.0);return;}
+      if(design<1.5){gl_FragColor=vec4(circuitScene(uv),1.0);return;}
+      if(design<2.5){gl_FragColor=vec4(tileScene(uv),1.0);return;}
       float x=uv.x;
       float y=uv.y;
       float t=time*.075;
@@ -118,6 +176,7 @@ import { initLocalGlass } from './local-glass.js';
     const colors = gl.getUniformLocation(program, 'colors[0]');
     const dim = gl.getUniformLocation(program, 'dim');
     const contourStrength = gl.getUniformLocation(program, 'contourStrength');
+    const design=gl.getUniformLocation(program,'design'),daylight=gl.getUniformLocation(program,'daylight'),cssSize=gl.getUniformLocation(program,'cssSize');
     let frameId = 0;
     let lastFrame = 0;
     let elapsed = 0;
@@ -156,6 +215,9 @@ import { initLocalGlass } from './local-glass.js';
         gl.uniform1f(contourStrength, theme === 'day' ? 0.48 : 0.78);
       }
       gl.uniform1f(time, motion.matches ? 0 : elapsed / 1000);
+      gl.uniform1f(design,Math.max(0,Math.min(3,Number(window.PortfolioBackgroundStyle)||0)));
+      gl.uniform1f(daylight,theme==='day'?1:0);
+      gl.uniform2f(cssSize,viewportWidth,viewportHeight);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (sampleCtx) {
         if (sample.width !== canvas.width || sample.height !== canvas.height) {
@@ -211,7 +273,7 @@ import { initLocalGlass } from './local-glass.js';
       if (gl.isContextLost()) return;
       viewportWidth = Math.max(1, backdrop.clientWidth);
       viewportHeight = Math.max(1, backdrop.clientHeight);
-      const scale = Math.min((window.devicePixelRatio || 1) * Math.max(1, window.visualViewport?.scale || 1) * 1.25, Math.sqrt(12000000 / (viewportWidth * viewportHeight)), gl.getParameter(gl.MAX_VIEWPORT_DIMS)[0] / viewportWidth, gl.getParameter(gl.MAX_VIEWPORT_DIMS)[1] / viewportHeight, gl.getParameter(gl.MAX_TEXTURE_SIZE) / Math.max(viewportWidth, viewportHeight));
+      const scale = Math.min((window.devicePixelRatio || 1) * Math.max(1, window.visualViewport?.scale || 1) * 1.25, Math.sqrt(4000000 / (viewportWidth * viewportHeight)), gl.getParameter(gl.MAX_VIEWPORT_DIMS)[0] / viewportWidth, gl.getParameter(gl.MAX_VIEWPORT_DIMS)[1] / viewportHeight, gl.getParameter(gl.MAX_TEXTURE_SIZE) / Math.max(viewportWidth, viewportHeight));
       const nextWidth = Math.max(1, Math.round(viewportWidth * scale));
       const nextHeight = Math.max(1, Math.round(viewportHeight * scale));
       if (canvas.width !== nextWidth) canvas.width = nextWidth;
@@ -260,6 +322,7 @@ import { initLocalGlass } from './local-glass.js';
       sceneDirty = true;
       schedule();
     }).observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });
+    document.addEventListener('portfolio-background-change',()=>{sceneDirty=true;schedule();});
     motion.addEventListener('change', updatePlayback);
     document.addEventListener('visibilitychange', updatePlayback);
     window.addEventListener('pagehide', stop);
