@@ -13,3 +13,7 @@ html body.learn-page #science-hub .study-capsule{display:flex;align-items:center
 .study-capsule-copy{display:grid;gap:4px;flex:1;min-width:0}.study-capsule-copy strong{font-size:15px;line-height:1.3}.study-capsule-copy small{font-size:12px;color:var(--study-muted)}.study-arrow{font-size:23px;color:var(--study-muted)}
 @media(max-width:650px){.study-capsules{grid-template-columns:1fr}}
 html body.learn-page .learn-intro h1 span{color:var(--study-accent)!important}html body.learn-page #science-hub input{background:var(--study-frost)!important;color:var(--study-ink)!important}
+
+.study-reference-tag{font:12px Manrope,system-ui,sans-serif;color:var(--study-muted);letter-spacing:.02em}.science-lesson details{margin-top:20px}.science-lesson details summary{cursor:pointer;min-height:44px;padding:10px 0}
+
+.study-model{height:340px;position:relative;overflow:hidden;border:1px solid var(--study-border);border-radius:18px;margin:14px 0}.atom-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.atom-particles{position:absolute;inset:0}.learn-page #science-hub select{padding:12px;margin:6px;border:1px solid var(--study-border);border-radius:12px;color:var(--study-ink);background:var(--study-frost);font:inherit;max-width:100%}.study-model pre{white-space:pre-wrap;padding:12px}
