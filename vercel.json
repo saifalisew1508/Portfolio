@@ -19,6 +19,10 @@
     {
       "source": "/learn",
       "destination": "/pages/learn.html"
+    },
+    {
+      "source": "/owner",
+      "destination": "/pages/owner.html"
     }
   ],
   "redirects": [

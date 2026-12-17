@@ -4,7 +4,9 @@
     "node": "24.x"
   },
   "dependencies": {
-    "redis": "^5.8.2"
+    "redis": "^5.8.2",
+    "@simplewebauthn/server": "^13.3.0",
+    "google-auth-library": "^10.0.0"
   },
   "devDependencies": {
     "typescript": "5.9.3"

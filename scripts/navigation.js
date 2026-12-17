@@ -55,7 +55,7 @@
         '<a href="/game">Game</a>' +
         '<a href="/calculator">Calculator</a>' +
         '<a href="/learn">Let&#39;s Learn</a>' +
-        '<div class="global-menu-divider"></div>' +
+        '<a href="/owner">Owner Studio</a>' + '<div class="global-menu-divider"></div>' +
         '<p class="global-menu-heading">APPEARANCE</p>' +
         '<div class="global-theme-options" role="group" aria-label="Appearance options"></div>' +
       '</div>' +
