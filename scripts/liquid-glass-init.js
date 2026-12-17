@@ -21,16 +21,17 @@ import { initLocalGlass } from './local-glass.js';
     vec3 ribbon(vec3 col,vec3 ink,vec3 edge,vec2 uv,float crest,float width,float side,float intensity,float phase){
       float d=(uv.y-crest)*side;
       float u=d/width;
-      float mask=smoothstep(-.0015,.0025,d)*(1.0-smoothstep(.62,1.0,u));
+      float aa=0.65/resolution.y;
+      float mask=smoothstep(-aa,aa,d)*(1.0-smoothstep(.62,1.0,u));
       float fold=gauss(u-.18,.24);
-      float rim=gauss(d-.0018,.0035);
-      float halo=gauss(d,.035);
+      float rim=gauss(d-1.2/resolution.y, max(0.8/resolution.y,.00025));
+      float halo=gauss(d,.009);
       float weave=sin(uv.x*950.0+u*52.0+phase)*sin(uv.y*1200.0-u*37.0);
       float threads=sin(uv.x*1300.0+uv.y*580.0+u*80.0);
       vec3 surface=mix(base,ink,.25+.58*fold);
-      surface=mix(surface,edge,rim*.72);
+      surface=mix(surface,edge,rim*.85);
       surface+=ink*(weave*.045+threads*.018)*fold;
-      col=mix(col,edge,halo*.12*intensity);
+      col=mix(col,edge,halo*.035*intensity);
       return mix(col,surface,mask*intensity);
     }
     void main(){
@@ -210,7 +211,7 @@ import { initLocalGlass } from './local-glass.js';
       if (gl.isContextLost()) return;
       viewportWidth = Math.max(1, backdrop.clientWidth);
       viewportHeight = Math.max(1, backdrop.clientHeight);
-      const scale = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2100000 / (viewportWidth * viewportHeight)));
+      const scale = Math.min((window.devicePixelRatio || 1) * Math.max(1, window.visualViewport?.scale || 1) * 1.25, Math.sqrt(12000000 / (viewportWidth * viewportHeight)), gl.getParameter(gl.MAX_VIEWPORT_DIMS)[0] / viewportWidth, gl.getParameter(gl.MAX_VIEWPORT_DIMS)[1] / viewportHeight, gl.getParameter(gl.MAX_TEXTURE_SIZE) / Math.max(viewportWidth, viewportHeight));
       const nextWidth = Math.max(1, Math.round(viewportWidth * scale));
       const nextHeight = Math.max(1, Math.round(viewportHeight * scale));
       if (canvas.width !== nextWidth) canvas.width = nextWidth;
@@ -237,6 +238,8 @@ import { initLocalGlass } from './local-glass.js';
     backdrop.appendChild(canvas);
     resize();
     new ResizeObserver(resize).observe(backdrop);
+    let zoomResize=0;
+    window.visualViewport?.addEventListener('resize',()=>{clearTimeout(zoomResize);zoomResize=setTimeout(resize,100);},{passive:true});
     if (optics) {
       const geometry = new ResizeObserver(updateGeometry);
       function observePanes(){geometry.disconnect(); optics.refresh(); optics.panes.forEach(pane => geometry.observe(pane)); updateGeometry();}
