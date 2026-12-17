@@ -107,6 +107,11 @@ html body #ludo-panel{padding:clamp(10px,2vw,24px)!important;background:linear-g
 #ludo-panel .lk-choices{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}#ludo-panel .lk-choices button{min-height:44px;flex:1 1 60px;background:var(--seat);color:#101829;border:2px solid #fff9;border-radius:10px;font-weight:800;cursor:pointer}#ludo-panel .lk-rules{font-size:12px;color:#c2d0e7;margin-top:10px;padding:10px;border-top:1px solid #ffffff22}#ludo-panel .lk-rules p{line-height:1.6}#ludo-panel button:focus-visible,#ludo-panel select:focus-visible,#ludo-panel input:focus-visible{outline:2px solid #ffe18a;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){#ludo-panel .lk-die.rolling{animation:none}}
 
+/* Board-first controls: retain keyboard-accessible token actions without visible duplicate buttons. */
+#ludo-panel .lk-choices:not(:focus-within){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;margin:0!important;padding:0!important}
+#ludo-panel .lk-choices:empty{display:none!important}
+#ludo-panel .lk-choices:focus-within{position:static;display:flex}
+#ludo-panel #ludo-board{cursor:pointer}
 </style>
 <link rel="stylesheet" href="/styles/liquid-glass.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" defer></script>
