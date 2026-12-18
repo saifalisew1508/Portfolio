@@ -145,6 +145,22 @@ const urdu = {
   'Atomic orbitals': 'ایٹمی آربیٹلز'
 };
 
+const arabic = {
+  'Subjects': 'المواد الدراسية',
+  'Mass number': 'العدد الكتلي',
+  'Isotopes': 'النظائر',
+  'Isobars': 'نويدات متساوية في العدد الكتلي',
+  'Isotones': 'نويدات متساوية في عدد النيوترونات',
+  'Electron configuration': 'التوزيع الإلكتروني',
+  'Hund rule': 'قاعدة هوند',
+  'Spin quantum number': 'عدد الكم المغزلي',
+  'Effective nuclear charge': 'الشحنة النووية الفعالة',
+  'Electron affinity': 'الألفة الإلكترونية',
+  'Degenerate orbitals are singly occupied before pairing.': 'تشغل الإلكترونات المدارات المتساوية في الطاقة فرادى قبل أن تبدأ بالازدواج.',
+  'Screening reduces the nuclear attraction experienced by electrons.': 'يقلل الحجب من قوة جذب النواة التي تشعر بها الإلكترونات.',
+  'Other electrons partially screen nuclear charge.': 'تحجب الإلكترونات الأخرى جزءًا من تأثير شحنة النواة.'
+};
+
 const spanish = {
   'Study library': 'Biblioteca de estudio',
   'Chemistry': 'Química',
@@ -160,16 +176,22 @@ const spanish = {
 };
 
 export function glossary(code) {
-  const terms = { hi: hindi, ur: urdu, es: spanish };
+  const terms = { hi: hindi, ur: urdu, ar: arabic, es: spanish };
   return new Map(Object.entries(terms[code] || {}));
 }
 
-export function hindiLabel(text, dictionary) {
-  if (/^(?:\d+ chapters · |Chapter \d+ · )?\d+ topics$/.test(text)) {
+export function localizedLabel(code, text, dictionary) {
+  if (code === 'hi' && /^(?:\d+ chapters · |Chapter \d+ · )?\d+ topics$/.test(text)) {
     return text.replace('Chapter', 'अध्याय').replace('chapters', 'अध्याय').replace('topics', 'टॉपिक');
   }
   const search = text.match(/^Search (.+)$/);
-  if (search && dictionary.has(search[1])) return dictionary.get(search[1]) + ' में खोजें';
+  if (code === 'hi' && search && dictionary.has(search[1])) return dictionary.get(search[1]) + ' में खोजें';
   const question = text.match(/^Explain (.+) in your own words\.$/);
-  if (question && dictionary.has(question[1])) return dictionary.get(question[1]) + ' को अपने शब्दों में समझाएँ।';
+  if (question && dictionary.has(question[1])) {
+    const topic = dictionary.get(question[1]);
+    if (code === 'hi') return topic + ' को अपने शब्दों में समझाएँ।';
+    if (code === 'ar') return 'اشرح «' + topic + '» بأسلوبك الخاص.';
+    if (code === 'ur') return topic + ' کو اپنے الفاظ میں بیان کریں۔';
+    if (code === 'es') return 'Explica «' + topic + '» con tus propias palabras.';
+  }
 }

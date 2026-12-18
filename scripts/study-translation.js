@@ -1,4 +1,4 @@
-import { glossary, hindiLabel } from './study-glossary.js';
+import { glossary, localizedLabel } from './study-glossary.js';
 
 // Only public, visible lesson text goes to the translator. Never read form values,
 // send HTML, or replace elements (the live diagrams keep their event handlers).
@@ -85,8 +85,8 @@ export function createReader(root, onStatus) {
       const raw = originals.get(node) ?? node.nodeValue;
       const text = raw.trim().replace(/^(?:← |\d+\.\d+\s+)/, '').replace(/ [→↗]$/, '');
       if (!/[a-zA-Z]{2}/.test(text) || /^(?:[A-Z]{2,5}|HbA1c|pH|pOH)$/.test(text)) return;
-      if (language === 'hi' && !dictionary.has(text)) {
-        const label = hindiLabel(text, dictionary);
+      if (!dictionary.has(text)) {
+        const label = localizedLabel(language, text, dictionary);
         if (label) dictionary.set(text, label);
       }
       if (!dictionary.has(text)) {
